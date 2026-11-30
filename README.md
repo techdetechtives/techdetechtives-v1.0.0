@@ -82,7 +82,7 @@ Each release publishes the images to the GitHub Container Registry, built by [`.
 ## Limits
 
 - **Detects, does not block.** The sensor receives a mirrored copy of traffic; it alerts and records, and cannot stop or shape traffic.
-- **OT monitoring is passive.** Proprietary industrial protocols (Honeywell CDA, ABB, Emerson, Yokogawa and others) are seen as connections, not decoded. See [docs/DETECTION-COVERAGE.md](docs/DETECTION-COVERAGE.md).
+- **OT monitoring is passive.** See [docs/DETECTION-COVERAGE.md](docs/DETECTION-COVERAGE.md).
 - **Validate detections in a lab before production use** ([docs/DETECTION-VALIDATION.md](docs/DETECTION-VALIDATION.md)).
 
 ## Licence
