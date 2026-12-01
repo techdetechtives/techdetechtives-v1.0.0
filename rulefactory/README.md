@@ -50,7 +50,7 @@ python3 -m rulefactory watch --list                  # what would be built from 
 python3 -m rulefactory exposure --dry-run            # on the ticketing machine: what the scanner finds
 ```
 
-`build` writes into this checkout: the rule files under `platform/detections/`, the case file and `rulefactory/reports/<CVE>.md`. Review them with `git diff`. Drafting needs PyYAML; the Suricata replay needs Suricata, or Docker with `TD_SURICATA_IMAGE=jasonish/suricata:7.0.11`; the YARA check needs `yara`.
+`build` writes into this checkout: the rule files under `platform/detections/`, the case file, `rulefactory/reports/<CVE>.md` and the refreshed ATT&CK layers in `docs/attack/`. Drafts carry ATT&CK tags like the hand-written rules: T1190 Exploit Public-Facing Application (Suricata and Sigma, with the shell technique on Sigma) and T1505.003 Web Shell for an uploaded script (YARA). Review them with `git diff`. Drafting needs PyYAML; the Suricata replay needs Suricata, or Docker with `TD_SURICATA_IMAGE=jasonish/suricata:7.0.11`; the YARA check needs `yara`.
 
 ## What it will and will not do
 

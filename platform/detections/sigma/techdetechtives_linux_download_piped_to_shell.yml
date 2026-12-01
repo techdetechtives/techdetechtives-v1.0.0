@@ -15,7 +15,7 @@ date: 2026-10-04
 tags:
   - attack.execution
   - attack.t1059.004
-  - attack.command_and_control
+  - attack.command-and-control
   - attack.t1105
 logsource:
   category: process_creation

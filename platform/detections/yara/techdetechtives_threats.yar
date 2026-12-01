@@ -14,6 +14,8 @@ rule TechDetechtives_Credential_Tool_Mimikatz_Text
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "high"
+        mitre_attack = "T1003"
+        mitre_domain = "enterprise"
     strings:
         $c1 = "sekurlsa::logonpasswords" ascii wide nocase
         $c2 = "sekurlsa::pth" ascii wide nocase
@@ -35,6 +37,8 @@ rule TechDetechtives_PowerShell_Download_And_Run
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "medium"
+        mitre_attack = "T1059.001, T1105"
+        mitre_domain = "enterprise"
     strings:
         $get1 = "DownloadString(" ascii wide nocase
         $get2 = "DownloadData(" ascii wide nocase
@@ -57,6 +61,8 @@ rule TechDetechtives_PowerShell_Encoded_Launcher
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "medium"
+        mitre_attack = "T1059.001, T1027.010"
+        mitre_domain = "enterprise"
     strings:
         $ps = "powershell" ascii wide nocase
         $enc = /-e(nc|ncodedcommand|c)?\s+[A-Za-z0-9+\/]{60,}={0,2}/ ascii wide nocase
@@ -71,6 +77,8 @@ rule TechDetechtives_Script_Disables_AMSI
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "high"
+        mitre_attack = "T1685"
+        mitre_domain = "enterprise"
     strings:
         $field = "amsiInitFailed" ascii wide nocase
         $class = "System.Management.Automation.AmsiUtils" ascii wide nocase
@@ -91,6 +99,8 @@ rule TechDetechtives_Webshell_Request_Driven_Execution
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "high"
+        mitre_attack = "T1505.003"
+        mitre_domain = "enterprise"
     strings:
         $php1 = /(eval|assert)\s*\(\s*(stripslashes\s*\(\s*)?\$_(POST|GET|REQUEST|COOKIE)\s*\[/ ascii nocase
         $php2 = /(system|passthru|shell_exec|popen|proc_open)\s*\(\s*\$_(POST|GET|REQUEST|COOKIE)\s*\[/ ascii nocase
@@ -110,6 +120,8 @@ rule TechDetechtives_Shortcut_Starts_Script_Interpreter
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "high"
+        mitre_attack = "T1204.002"
+        mitre_domain = "enterprise"
     strings:
         $i1 = "powershell" ascii wide nocase
         $i2 = "mshta" ascii wide nocase
@@ -136,6 +148,8 @@ rule TechDetechtives_Script_Runs_Command_Through_WScript_Shell
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "medium"
+        mitre_attack = "T1059.005, T1059.007"
+        mitre_domain = "enterprise"
     strings:
         $shell = "WScript.Shell" ascii wide nocase
         $make1 = "ActiveXObject" ascii wide
@@ -162,6 +176,8 @@ rule TechDetechtives_Program_Exports_ReflectiveLoader
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "high"
+        mitre_attack = "T1620"
+        mitre_domain = "enterprise"
     strings:
         $loader1 = "ReflectiveLoader" ascii
         $loader2 = "_ReflectiveLoader@" ascii
@@ -177,6 +193,8 @@ rule TechDetechtives_PHP_Reverse_Shell
         date = "2026-11-03"
         severity = "high"
         reference = "https://attack.mitre.org/techniques/T1059/004/"
+        mitre_attack = "T1059.004, T1505.003"
+        mitre_domain = "enterprise"
     strings:
         $php = "<?php" ascii nocase
         $sock1 = /fsockopen\s*\(/ ascii nocase

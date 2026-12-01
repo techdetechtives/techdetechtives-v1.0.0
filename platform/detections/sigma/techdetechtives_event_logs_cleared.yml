@@ -7,8 +7,8 @@ description: >
 author: TechDetechtives
 date: 2026-10-05
 tags:
+  - attack.defense-impairment
   - attack.t1685.005
-  - attack.t1070.001
 logsource:
   category: process_creation
   product: windows

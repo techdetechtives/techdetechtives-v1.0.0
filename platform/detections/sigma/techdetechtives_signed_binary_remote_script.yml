@@ -8,7 +8,7 @@ description: >
 author: TechDetechtives
 date: 2026-10-05
 tags:
-  - attack.defense_evasion
+  - attack.stealth
   - attack.t1218.005
   - attack.t1218.010
 logsource:

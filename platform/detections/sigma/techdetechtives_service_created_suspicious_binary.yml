@@ -9,7 +9,7 @@ author: TechDetechtives
 date: 2026-10-05
 tags:
   - attack.persistence
-  - attack.privilege_escalation
+  - attack.privilege-escalation
   - attack.t1543.003
 logsource:
   category: process_creation

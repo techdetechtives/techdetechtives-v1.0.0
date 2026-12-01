@@ -10,7 +10,7 @@ date: 2026-10-05
 tags:
   - attack.execution
   - attack.t1204.002
-  - attack.initial_access
+  - attack.initial-access
   - attack.t1566.001
 logsource:
   category: process_creation

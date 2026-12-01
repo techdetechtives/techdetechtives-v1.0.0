@@ -39,6 +39,12 @@ LINUX_SHELLS = ["/sh", "/bash", "/dash", "/zsh", "/nc", "/ncat", "/socat", "/who
 WINDOWS_SHELLS = ["\\cmd.exe", "\\powershell.exe", "\\pwsh.exe", "\\wscript.exe", "\\cscript.exe", "\\mshta.exe",
                   "\\rundll32.exe", "\\certutil.exe", "\\whoami.exe", "\\net.exe", "\\net1.exe"]
 SCRIPT_MARKERS = re.compile(r"<\?php|<%|<jsp:|#!/bin/|<script", re.I)
+# MITRE ATT&CK tags on every draft, written the way the hand-written rules carry
+# them (platform/tests/test_attack_tags.py checks them against MITRE's data).
+SURICATA_ATTACK = ("mitre_tactic_id TA0001, mitre_tactic_name Initial_Access, "
+                   "mitre_technique_id T1190, mitre_technique_name Exploit_Public_Facing_Application")
+SIGMA_SHELL = {"linux": ["attack.t1059.004"], "windows": ["attack.t1059.003", "attack.t1059.001"]}
+YARA_ATTACK = "T1505.003"  # a script uploaded through the flaw and left on the server: a web shell
 
 
 @dataclass
@@ -176,7 +182,7 @@ def suricata(vuln: Vulnerability, template: Template, sid: Optional[int] = None)
     today = date.today().strftime("%Y_%m_%d")
     rule = (f'alert http any any -> $HOME_NET any (msg:"{msg}"; ' + "; ".join(options) +
             f"; reference:cve,{year}-{number}; classtype:web-application-attack; priority:1; sid:{sid}; rev:1; "
-            f"metadata:created_at {today}, updated_at {today}, created_by rulefactory;)")
+            f"metadata:created_at {today}, updated_at {today}, created_by rulefactory, {SURICATA_ATTACK};)")
     header = _comments(f"{vuln.cve}: {_comment(vuln.title, 120)}. Drafted by the TechDetechtives rule factory from the public",
                        f"exploit request (Nuclei template {_comment(template.id, 120)}, ProjectDiscovery, MIT licence).",
                        f"Review before approving. SID range of rule factory files: {SID_FIRST} - {SID_LAST}.")
@@ -235,7 +241,8 @@ def sigma(vuln: Vulnerability) -> Optional[Draft]:
         "references": [f"https://nvd.nist.gov/vuln/detail/{vuln.cve}"] + vuln.references[:3],
         "author": "TechDetechtives rule factory",
         "date": date.today().isoformat(),
-        "tags": ["attack.initial_access", "attack.t1190", "attack.execution", f"cve.{vuln.cve[4:].lower()}"],
+        "tags": ["attack.initial-access", "attack.t1190", "attack.execution", *SIGMA_SHELL["linux" if linux else "windows"],
+                 f"cve.{vuln.cve[4:].lower()}"],
         "logsource": {"category": "process_creation", "product": entry["platform"]},
         "detection": {"selection_parent": entry["parent"], "selection_child": {"Image|endswith": shells},
                       "condition": "selection_parent and selection_child"},
@@ -290,6 +297,7 @@ def yara(vuln: Vulnerability, template: Optional[Template]) -> Optional[Draft]:
             f'        description = "Script file uploaded by the public exploit for {vuln.cve} ({_clean(vuln.title, 80)})"\n'
             f'        author = "TechDetechtives rule factory"\n        date = "{date.today().isoformat()}"\n'
             f'        severity = "high"\n        reference = "https://nvd.nist.gov/vuln/detail/{vuln.cve}"\n'
+            f'        mitre_attack = "{YARA_ATTACK}"\n        mitre_domain = "enterprise"\n'
             f"    strings:\n{strings}\n    condition:\n        filesize < 1MB and all of them\n}}\n")
     first = contents[0]
     cases = {"yara": {rule_name: {"match": [first],

@@ -11,5 +11,5 @@ helk|https://github.com/Cyb3rWard0g/HELK.git|master|ad752b2a0d56110c0df49fa3e9e5
 dfir-iris|https://github.com/dfir-iris/iris-web.git|v2.4.29|340ce04080806a83837b713d01ea70632ee2b3f7|2.4.29|LGPL-3.0
 greenbone|https://github.com/greenbone/docs.git|main|e91e2c54b18a6d74f86369471cd5622313b05299|community containers (2026-09-19)|AGPL-3.0 and GPL-2.0 (software), CC-BY-SA-4.0 (setup file)
 cybersecurity-skills|https://github.com/mukul975/Anthropic-Cybersecurity-Skills.git|main|54a798831d2266a3ca61ce68a7acb80b81160d57|1.3.0 (2026-08-31)|Apache-2.0
-atomic-red-team|https://github.com/redcanaryco/atomic-red-team.git|master|388942adbd9641f4dfdcf079d7efe9a75ec0ac43|2026-09-05 (test definitions referenced by platform/detections/validation.yml)|MIT
+atomic-red-team|https://github.com/redcanaryco/atomic-red-team.git|master|a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6|2026-11-06 (test definitions referenced by platform/detections/validation.yml)|MIT
 opencanary|https://github.com/thinkst/opencanary.git|master|fb12e4fefbdb1b9acd1e5561a2614f827ab639ff|0.9.10 (2026-09-21)|BSD-3-Clause

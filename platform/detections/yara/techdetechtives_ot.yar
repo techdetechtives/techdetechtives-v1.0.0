@@ -12,6 +12,8 @@ rule TechDetechtives_OT_Triton_Framework_Files
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "critical"
+        mitre_attack = "T0821, T0880"
+        mitre_domain = "ics"
     strings:
         $m1 = "TsHi" ascii
         $m2 = "TsBase" ascii
@@ -31,6 +33,8 @@ rule TechDetechtives_OT_Attack_Framework_SCADA_Modules
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "medium"
+        mitre_attack = "T0846"
+        mitre_domain = "ics"
     strings:
         $m1 = "auxiliary/admin/scada/" ascii wide
         $m2 = "auxiliary/scanner/scada/" ascii wide
@@ -47,6 +51,8 @@ rule TechDetechtives_OT_Script_Stops_Or_Reprograms_Controller
         author = "TechDetechtives"
         date = "2026-10-05"
         severity = "low"
+        mitre_attack = "T0858, T0843"
+        mitre_domain = "ics"
     strings:
         $lib1 = "import snap7" ascii
         $lib2 = "from snap7" ascii
