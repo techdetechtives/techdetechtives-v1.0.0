@@ -30,14 +30,14 @@ Security Onion's code and image are **not** in this repository, and neither are 
 
 ![TechDetechtives design](docs/images/TechDetechtives-Design.png)
 
-Three kinds of machine: the **platform** (a Security Onion 3.x manager with the TechDetechtives overlay), the **analytics machine** (workbench, ticketing, vulnerability scanning, network inventory), and a separate **honeypot machine**. The analytics and honeypot machines reach the platform only through its Elasticsearch API, with a read-only key or append-only keys. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design and data flows.
+Three kinds of machine: the **platform** (a SecON* 3.x manager with the TechDetechtives overlay), the **analytics machine** (workbench, ticketing, vulnerability scanning, network inventory), and a separate **honeypot machine**. The analytics and honeypot machines reach the platform only through its Elasticsearch API, with a read-only key or append-only keys. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design and data flows.
 
 ## Install
 
-Install Security Onion 3.x first, then follow **[docs/INSTALL.md](docs/INSTALL.md)**: machine roles and sizing, prerequisites, each step in order, keys, verification with `scripts/verify.sh`, upgrade, revert and troubleshooting. In short:
+Install Base-Platform(Security Onion3.x) first, then follow **[docs/INSTALL.md](docs/INSTALL.md)**: machine roles and sizing, prerequisites, each step in order, keys, verification with `scripts/verify.sh`, upgrade, revert and troubleshooting. In short:
 
 ```bash
-# on the Security Onion manager
+# on the SecON manager
 sudo scripts/install.sh platform && sudo scripts/verify.sh platform
 sudo platform/create-readonly-key.sh --allow-ip <analytics machine IP>
 
