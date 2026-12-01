@@ -24,7 +24,7 @@ usage() { sed -n '5,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 cmd_repo() {
   local f
-  for f in LICENSE NOTICE.md MODIFICATIONS.md licenses/Elastic-License-2.0.txt licenses/GPL-3.0.txt licenses/Apache-2.0.txt licenses/BSD-3-Clause-OpenCanary.txt analytics/LICENSE upstream.lock skills/MANIFEST.sha256; do
+  for f in LICENSE NOTICE.md MODIFICATIONS.md licenses/Elastic-License-2.0.txt licenses/GPL-3.0.txt licenses/Apache-2.0.txt licenses/BSD-3-Clause-OpenCanary.txt licenses/MIT-atomic-red-team.txt analytics/LICENSE upstream.lock skills/MANIFEST.sha256 platform/detections/attack/enterprise.json platform/detections/attack/ics.json platform/detections/attack/atomics.json; do
     if [[ -s "$ROOT/$f" ]]; then pass "present: $f"; else fail "missing: $f"; fi
   done
   while IFS= read -r f; do
@@ -152,6 +152,16 @@ PY
     else
       fail "community skills differ from skills/MANIFEST.sha256 (run: cd skills && sha256sum -c MANIFEST.sha256)"
     fi
+    if python3 "$ROOT/scripts/attack_layers.py" --check >/dev/null 2>&1; then
+      pass "ATT&CK Navigator layers and docs/attack/README.md match the rule tags"
+    else
+      fail "ATT&CK layers are out of date (run: python3 scripts/attack_layers.py)"
+    fi
+    if python3 "$ROOT/scripts/validation_plan.py" --check >/dev/null 2>&1; then
+      pass "lab validation plans (lab/validation/plan-*.json) match validation.yml"
+    else
+      fail "lab validation plans are out of date (run: python3 scripts/validation_plan.py)"
+    fi
     if python3 -m unittest discover -s "$ROOT/platform/tests" >/dev/null 2>&1; then
       skipped=""
       command -v yara >/dev/null 2>&1 || skipped="; YARA rules skipped, yara is not installed"
@@ -161,7 +171,8 @@ PY
          && ! { [[ -n "${TD_SURICATA_IMAGE:-}" ]] && command -v docker >/dev/null 2>&1; }; then
         skipped="$skipped; Suricata engine test (test_suricata_engine.py) skipped, suricata is not installed"
       fi
-      pass "platform tests (rule and Zeek settings; Sigma, Suricata, YARA rules and the layer 2 script against samples$skipped)"
+      command -v pwsh >/dev/null 2>&1 || skipped="$skipped; lab runner dry run skipped, pwsh is not installed"
+      pass "platform tests (rule and Zeek settings; ATT&CK tags; Sigma, Suricata, YARA rules and the layer 2 script against samples; Atomic Red Team pairings, lab plans and the validation checker$skipped)"
     else
       fail "platform tests (run: python3 -m unittest discover -s platform/tests -v)"
     fi

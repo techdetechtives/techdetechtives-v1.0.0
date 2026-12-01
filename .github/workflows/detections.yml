@@ -3,7 +3,9 @@
 #
 # Sigma rules are evaluated against sample events, YARA rules are compiled and
 # run on sample files, and the web and CVE Suricata rules are replayed through
-# Suricata itself from recorded requests (platform/detections/cases/).
+# Suricata itself from recorded requests (platform/detections/cases/). Every
+# rule's ATT&CK tags are checked against MITRE's data, and the Navigator layers
+# in docs/attack/ must match them.
 
 name: Detection rules
 
@@ -14,6 +16,12 @@ on:
       - "platform/tests/**"
       - "rulefactory/**"
       - "scripts/verify.sh"
+      - "scripts/attack_layers.py"
+      - "scripts/attack_data.py"
+      - "scripts/atomic_index.py"
+      - "scripts/validation_*.py"
+      - "lab/validation/**"
+      - "docs/attack/**"
       - ".github/workflows/detections.yml"
   pull_request:
     paths:
@@ -21,6 +29,12 @@ on:
       - "platform/tests/**"
       - "rulefactory/**"
       - "scripts/verify.sh"
+      - "scripts/attack_layers.py"
+      - "scripts/attack_data.py"
+      - "scripts/atomic_index.py"
+      - "scripts/validation_*.py"
+      - "lab/validation/**"
+      - "docs/attack/**"
       - ".github/workflows/detections.yml"
   workflow_dispatch:
 
@@ -43,7 +57,9 @@ jobs:
           sudo apt-get install -y -qq yara
           python3 -m pip install --quiet PyYAML==6.0.2
           docker pull -q "$TD_SURICATA_IMAGE"
-      - name: Rule tests (Sigma, YARA, Suricata replay)
+      - name: ATT&CK tags and Navigator layers up to date
+        run: python3 scripts/attack_layers.py --check
+      - name: Rule tests (Sigma, YARA, Suricata replay, ATT&CK tags)
         run: python3 -m unittest discover -s platform/tests -v
       - name: Rule factory tests
         run: python3 -m unittest discover -s rulefactory/tests -v

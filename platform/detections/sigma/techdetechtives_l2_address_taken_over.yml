@@ -11,8 +11,8 @@ author: TechDetechtives
 date: 2026-10-05
 tags:
   - attack.credential-access
+  - attack.collection
   - attack.t1557.002
-  - attack.defense-evasion
 logsource:
   product: zeek
   service: notice

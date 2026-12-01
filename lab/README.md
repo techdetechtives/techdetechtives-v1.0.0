@@ -381,6 +381,8 @@ lab/linux/prepare-host.sh --role attacker
 
 ## 9. Phase 7 — Validation runbook
 
+The Atomic Red Team tests paired with the rules can be run one after another by the lab runner, and the alerts checked with `scripts/validation_check.py` (which can also fill in the `confirmed:` fields): see [docs/DETECTION-VALIDATION.md](../docs/DETECTION-VALIDATION.md#atomic-red-team) and [lab/validation/](validation/README.md). On `win-victim`: `.\lab\validation\run-atomics.ps1` (dry run), then add `-Execute -AllowHost 'WIN-VICTIM'`. The steps below run single tests by hand.
+
 Run **one test at a time**. For each test:
 1. Wait 2–5 minutes. Sigma rules run on a schedule.
 2. Check the console **Alerts** page for the rule.

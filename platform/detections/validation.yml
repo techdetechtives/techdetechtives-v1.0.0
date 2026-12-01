@@ -3,22 +3,33 @@
 #
 # Every Sigma rule in this folder has an entry (scripts/verify.sh repo checks).
 # "atomic" tests are from Atomic Red Team (Red Canary, MIT licence), named by
-# their permanent test id so they survive renumbering. Nothing from Atomic Red
-# Team is copied here. "manual" tests are single harmless commands.
+# their permanent test id so they survive renumbering. Their names and ids are
+# in Atomic Red Team's index at the commit below, kept in
+# platform/detections/attack/atomics.json (scripts/atomic_index.py; see
+# NOTICE.md). "manual" tests are single harmless commands.
+#
+# Every Sigma rule whose techniques have Atomic Red Team tests on its platform
+# has at least one atomic test, or "atomic: none" with the reason no test fits
+# (platform/tests/test_validation.py checks). An atomic test's
+# "technique" is Atomic Red Team's folder for it, which Invoke-AtomicTest
+# needs; it can differ from the rule's tags. "input_args" are passed with
+# -InputArgs; a value in <angle brackets> is a placeholder the lab runner asks
+# for. "platform" on a test is where it runs, when that is not the rule's.
 #
 # Run tests only on a lab endpoint you own that reports to the platform.
-# Procedure: docs/DETECTION-VALIDATION.md
+# Procedure: docs/DETECTION-VALIDATION.md (lab runner: lab/validation/)
 #
 # expect: alert  the rule should raise an alert
 # expect: none   the rule should stay quiet; the entry records a known limit
 #
 # These expectations come from reading the rules and the test definitions.
 # The "confirmed" field stays "no" until the test has been run on your
-# deployment; write the date and platform version there.
+# deployment; then it holds the date and platform version
+# (scripts/validation_check.py --update writes it).
 
 atomic_red_team:
   repository: https://github.com/redcanaryco/atomic-red-team
-  commit: 388942adbd9641f4dfdcf079d7efe9a75ec0ac43
+  commit: a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6
 
 checks:
   - rule: sigma/techdetechtives_wmi_spawns_script_interpreter.yml
@@ -31,6 +42,8 @@ checks:
         technique: T1047
         guid: b3bdfc91-b33e-4c6d-a5c8-d64bee0276b3
         name: WMI Execute Local Process
+        input_args:
+          process_to_execute: cscript.exe
         run: 'Invoke-AtomicTest T1047 -TestGuids b3bdfc91-b33e-4c6d-a5c8-d64bee0276b3 -InputArgs @{ "process_to_execute" = "cscript.exe" }'
         plain: 'wmic process call create cscript.exe'
         expect: alert
@@ -65,8 +78,24 @@ checks:
         expect: alert
         confirmed: "no"
         note: >
-          No stock atomic test combines an encoded command with a hidden
-          window. The encoded text is: Write-Output 'TechDetechtives detection test'
+          The encoded text is: Write-Output 'TechDetechtives detection test'
+      - kind: atomic
+        technique: T1564.003
+        guid: f151ee37-9e2b-47e6-80e4-550b9f999b7a
+        name: Hidden Window
+        input_args:
+          powershell_command: powershell.exe -ArgumentList '-WindowStyle Hidden -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAFQAZQBjAGgARABlAHQAZQBjAGgAdABpAHYAZQBzACAAZABlAHQAZQBjAHQAaQBvAG4AIAB0AGUAcwB0ACcA'
+        run: 'Invoke-AtomicTest T1564.003 -TestGuids f151ee37-9e2b-47e6-80e4-550b9f999b7a -InputArgs @{ "powershell_command" = "powershell.exe -ArgumentList ''-WindowStyle Hidden -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAFQAZQBjAGgARABlAHQAZQBjAGgAdABpAHYAZQBzACAAZABlAHQAZQBjAHQAaQBvAG4AIAB0AGUAcwB0ACcA''" }'
+        expect: alert
+        confirmed: "no"
+        note: >
+          No stock test combines an encoded command with a hidden window, so the
+          argument is changed. The test runs "Start-Process <argument>"; with
+          the default (powershell.exe -WindowStyle hidden calc.exe) Start-Process
+          takes -WindowStyle for itself, and the new PowerShell's command line
+          has neither switch. With -ArgumentList the child is started as
+          "powershell.exe -WindowStyle Hidden -EncodedCommand ...", which is what
+          the rule looks for. The encoded text is the same harmless Write-Output.
       - kind: atomic
         technique: T1059.001
         guid: a538de64-1c74-46ed-aa60-b995ed302598
@@ -391,6 +420,19 @@ checks:
         note: >
           Known limit. The service program sits in the Atomic Red Team folder, not
           in a user-writable or temporary one, so the rule stays quiet.
+      - kind: atomic
+        technique: T1543.003
+        guid: ed366cde-7d12-49df-a833-671904770b9f
+        name: Modify Fax service to run PowerShell
+        run: 'Invoke-AtomicTest T1543.003 -TestGuids ed366cde-7d12-49df-a833-671904770b9f'
+        expect: alert
+        confirmed: "no"
+        note: >
+          Runs "sc config Fax binPath= ...powershell.exe..." and starts the
+          service: sc.exe, "config", a binPath and powershell, which is the
+          rule's pattern. Needs an administrator prompt and the Fax service
+          (present on Windows client editions, often missing on Windows
+          Server). The clean-up puts the Fax service's own program back; run it.
 
   - rule: sigma/techdetechtives_linux_reverse_shell.yml
     title: TechDetechtives - Reverse Shell Command Line on Linux
@@ -406,12 +448,32 @@ checks:
         note: >
           Tries to connect to this same machine and fails; nothing leaves it. The
           command line has the form a reverse shell uses.
+      - kind: atomic
+        technique: T1046
+        guid: 68e907da-2539-48f6-9fc9-257a78c05540
+        name: Port Scan
+        input_args:
+          host: 127.0.0.1
+        run: 'Invoke-AtomicTest T1046 -TestGuids 68e907da-2539-48f6-9fc9-257a78c05540 -InputArgs @{ "host" = "127.0.0.1" }'
+        expect: alert
+        confirmed: "no"
+        note: >
+          No Atomic Red Team test for Linux opens a reverse shell. This port scan
+          is a bash loop over "echo > /dev/tcp/<host>/<port>", and Invoke-AtomicTest
+          starts it as bash -c "<loop>", so the bash command line contains
+          /dev/tcp/, the rule's first pattern. It proves that branch and the
+          Linux process data only; the netcat, socat and mkfifo branches are
+          covered by the sample events in platform/tests. The host is set to
+          this machine so nothing leaves it; scanning every port takes a minute
+          or two.
 
   - rule: sigma/techdetechtives_web_server_spawns_shell_linux.yml
     title: TechDetechtives - Web Server or PHP Starts a Shell on Linux
     technique: T1505.003
     platform: linux
     needs: process start events with parent process and command line from the Linux web server (Elastic Defend or auditd)
+    atomic: none
+    atomic_reason: No Atomic Red Team test makes a web server or PHP start a process; the Linux T1059.004 tests start shells from the test runner instead.
     tests:
       - kind: manual
         name: A PHP page runs the id command through system()
@@ -434,6 +496,8 @@ checks:
     technique: T1505.003
     platform: windows
     needs: process start events with parent process from the Windows web server (Elastic Defend or Sysmon)
+    atomic: none
+    atomic_reason: The only T1505.003 test copies web shell files into the web root without requesting them, and the PowerShell and cmd tests do not run under a web server process.
     tests:
       - kind: manual
         name: A PHP page on IIS or Apache runs whoami
@@ -557,6 +621,8 @@ checks:
     technique: T1498
     platform: network
     needs: the layer 2 watch switched on, and a sensor that receives the lab segment's traffic
+    atomic: none
+    atomic_reason: The T1040 tests capture traffic on the endpoint; none sends frames from made-up card addresses, and there are no T1498 tests for Windows or Linux.
     tests:
       - kind: manual
         name: Flood of made-up card addresses
@@ -581,6 +647,25 @@ checks:
           The figure is 300 ARP requests from one card within a minute. A
           segment with fewer than about a hundred unused addresses does not
           reach it.
+      - kind: atomic
+        technique: T1018
+        guid: 6db1f57f-d1d5-4223-8a66-55c9c65a9592
+        name: Remote System Discovery - ping sweep
+        platform: windows
+        input_args:
+          subnet: <lab subnet>
+        run: 'Invoke-AtomicTest T1018 -TestGuids 6db1f57f-d1d5-4223-8a66-55c9c65a9592 -InputArgs @{ "subnet" = "<lab subnet>" }'
+        expect: alert
+        confirmed: "no"
+        note: >
+          Pings .1 to .254 of the subnet, one at a time with a 100 ms wait, from
+          a Windows lab endpoint on the watched segment. Set subnet to its first
+          three parts (for example 10.10.20). Each unused address costs an ARP
+          request and Windows repeats unanswered ones, so a segment with more
+          than about a hundred unused addresses passes 300 requests within the
+          minute the sweep takes. With fewer, it stays under the figure; use the
+          arp-scan command above. The test's default subnet, 192.168.1, is
+          usually not the lab segment, which is why it must be set.
       - kind: manual
         name: New machine with a software-set card address
         plain: 'Start a new virtual machine on the lab segment with the card address 02:11:22:33:44:55'
@@ -596,6 +681,25 @@ network_checks:
     expect: alert
     confirmed: "no"
     note: The name does not need to exist; the query itself is what the rule sees.
+  - rule: suricata/techdetechtives.rules
+    sid: 1900001
+    kind: atomic
+    technique: T1071.004
+    guid: 1700f5d6-5a44-487b-84de-bc66f507b0a6
+    name: DNS Large Query Volume
+    platform: windows
+    input_args:
+      domain: duckdns.org
+      query_volume: 5
+    run: 'Invoke-AtomicTest T1071.004 -TestGuids 1700f5d6-5a44-487b-84de-bc66f507b0a6 -InputArgs @{ "domain" = "duckdns.org"; "query_volume" = "5" }'
+    expect: alert
+    confirmed: "no"
+    note: >
+      The test asks for TXT records of random names under a domain. With the
+      domain set to duckdns.org the names end in .duckdns.org, which is what
+      the rule looks for; five queries are enough (the default is a thousand).
+      The lab endpoint's DNS server must be outside the endpoint, so the
+      sensor sees the queries.
   - rule: suricata/techdetechtives.rules
     sid: 1900002
     plain: 'powershell -Command "Invoke-WebRequest http://example.com -UseBasicParsing"'
@@ -697,6 +801,25 @@ flood_network_checks:
     expect: alert
     confirmed: "no"
     note: A fast port scan (nmap -T5 -p- <lab machine IP>) raises the same two rules, which is why 1900311 says "flood or fast port scan".
+  - rule: suricata/techdetechtives-flood.rules
+    sid: [1900311]
+    kind: atomic
+    technique: T1046
+    guid: 68e907da-2539-48f6-9fc9-257a78c05540
+    name: Port Scan
+    platform: linux
+    input_args:
+      host: <lab machine IP>
+    run: 'Invoke-AtomicTest T1046 -TestGuids 68e907da-2539-48f6-9fc9-257a78c05540 -InputArgs @{ "host" = "<lab machine IP>" }'
+    expect: alert
+    confirmed: "no"
+    note: >
+      A bash loop that opens a connection to every port of the host in turn.
+      Closed ports answer at once, so a Linux lab endpoint sends well over 100
+      connection attempts a second, which is the figure (1000 in 10 seconds
+      from one address). Aim it at another lab machine whose traffic the
+      sensor sees, not at the endpoint itself. A slow endpoint may stay under
+      the figure; the hping3 command above is the reliable trigger.
   - rule: suricata/techdetechtives-flood.rules
     sid: [1900314]
     plain: 'sudo hping3 -S -i u5000 -c 2000 -p 502 <simulator IP>'

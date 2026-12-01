@@ -82,6 +82,10 @@ def write(result: Result) -> list[Path]:
         case_path = DETECTIONS / "cases" / f"{cve.lower()}.json"
         case_path.write_text(json.dumps({k: v for k, v in cases.items() if v}, indent=1, ensure_ascii=False) + "\n")
         result.files.append(case_path)
+        # The ATT&CK Navigator layers and coverage table follow the rule tags.
+        subprocess.run([sys.executable, str(REPO / "scripts" / "attack_layers.py")], cwd=REPO, check=True,
+                       capture_output=True, text=True, timeout=300)
+        result.files += sorted((REPO / "docs" / "attack").glob("*"))
     REPORTS.mkdir(parents=True, exist_ok=True)
     report = REPORTS / f"{cve}.md"
     report.write_text(render_report(result))

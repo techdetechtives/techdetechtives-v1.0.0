@@ -5,6 +5,8 @@ rule TechDetechtives_Script_Base64_Decode_And_Invoke
         author = "TechDetechtives"
         date = "2026-10-04"
         severity = "medium"
+        mitre_attack = "T1140, T1059.001"
+        mitre_domain = "enterprise"
     strings:
         $decode = "FromBase64String" ascii wide nocase
         $invoke1 = "Invoke-Expression" ascii wide nocase

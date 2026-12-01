@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "platform" / "tests"))
 from rulefactory import community, draft, factory, feeds, nuclei  # noqa: E402
 from rulefactory.common import suricata_text  # noqa: E402
 import test_detection_rules as rules  # noqa: E402  (module import, so its tests are not collected twice)
+import test_attack_tags as attack_tags  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -82,6 +83,10 @@ class Drafting(unittest.TestCase):
         self.assertGreaterEqual(len(positives), 1)
         self.assertGreaterEqual(len(negatives), 1)
         self.assertEqual(made.cases["covers"], [1900777])
+        tags = attack_tags.attack_layers.suricata_rule(rule, made.path.name, 1)
+        self.assertEqual(tags["techniques"], ["T1190"])
+        self.assertEqual(tags["tactic_ids"], ["TA0001"])
+        self.assertEqual(attack_tags.check(tags), [])
 
     def test_suricata_draft_for_a_payload_in_the_address(self):
         template = nuclei.load(FIXTURES / "CVE-2021-44228.yaml")
@@ -101,6 +106,18 @@ class Drafting(unittest.TestCase):
             for event in case["nomatch"]:
                 self.assertFalse(rules.sigma_matches(rule, event), event)
         self.assertEqual(made.validation[0]["title"], rule["title"])
+        tags = attack_tags.attack_layers.sigma_rule(made.text, made.path.name)
+        self.assertEqual(tags["techniques"], ["T1190", "T1059.004"])  # Confluence runs on Linux
+        self.assertEqual(attack_tags.check(tags), [])
+
+    def test_sigma_draft_for_a_windows_product_is_tagged(self):
+        entry = next(p for p in draft.load_products() if p["platform"] == "windows")
+        vuln = feeds.Vulnerability(cve="CVE-2099-0002", vendor="Example", product=entry["match"][0], name="Remote Code Execution")
+        made = draft.sigma(vuln)
+        self.assertIsNotNone(made)
+        tags = attack_tags.attack_layers.sigma_rule(made.text, made.path.name)
+        self.assertEqual(tags["techniques"], ["T1190", "T1059.003", "T1059.001"])
+        self.assertEqual(attack_tags.check(tags), [])
 
     def test_no_sigma_draft_for_unknown_products(self):
         self.assertIsNone(draft.sigma(feeds.Vulnerability(cve="CVE-2024-9999", vendor="Nobody", product="Nothing")))
@@ -112,6 +129,9 @@ class Drafting(unittest.TestCase):
         self.assertIn("rule TechDetechtives_CVE_2099_0001_Uploaded_Script", made.text)
         self.assertIn("shell_exec", made.text)
         self.assertIn("filesize < 1MB", made.text)
+        [tags] = attack_tags.attack_layers.yara_rules_in(made.text, made.path.name)
+        self.assertEqual((tags["techniques"], tags["domain"]), (["T1505.003"], "enterprise"))
+        self.assertEqual(attack_tags.check(tags), [])
 
     def test_no_yara_draft_without_an_upload(self):
         self.assertIsNone(draft.yara(CONFLUENCE, nuclei.load(FIXTURES / "CVE-2022-26134.yaml")))

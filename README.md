@@ -6,7 +6,7 @@ A detection and threat-hunting platform for IT and OT networks: network and host
 
 TechDetechtives is a **modified deployment built on Security Onion**, combined with an analytics workbench **derived from HELK**. It is an independent project, not affiliated with or endorsed by Security Onion Solutions, LLC or the HELK authors. See [NOTICE.md](NOTICE.md) and [MODIFICATIONS.md](MODIFICATIONS.md).
 
-Version 1.0.0.
+Version 1.1.0.
 
 ## Features
 
@@ -30,14 +30,14 @@ Security Onion's code and image are **not** in this repository, and neither are 
 
 ![TechDetechtives design](docs/images/TechDetechtives-Design.png)
 
-Three kinds of machine: the **platform** (a SecON* 3.x manager with the TechDetechtives overlay), the **analytics machine** (workbench, ticketing, vulnerability scanning, network inventory), and a separate **honeypot machine**. The analytics and honeypot machines reach the platform only through its Elasticsearch API, with a read-only key or append-only keys. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design and data flows.
+Three kinds of machine: the **platform** (a Security Onion 3.x manager with the TechDetechtives overlay), the **analytics machine** (workbench, ticketing, vulnerability scanning, network inventory), and a separate **honeypot machine**. The analytics and honeypot machines reach the platform only through its Elasticsearch API, with a read-only key or append-only keys. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design and data flows.
 
 ## Install
 
-Install Base-Platform(Security Onion3.x) first, then follow **[docs/INSTALL.md](docs/INSTALL.md)**: machine roles and sizing, prerequisites, each step in order, keys, verification with `scripts/verify.sh`, upgrade, revert and troubleshooting. In short:
+Install Security Onion 3.x first, then follow **[docs/INSTALL.md](docs/INSTALL.md)**: machine roles and sizing, prerequisites, each step in order, keys, verification with `scripts/verify.sh`, upgrade, revert and troubleshooting. In short:
 
 ```bash
-# on the SecON manager
+# on the Security Onion manager
 sudo scripts/install.sh platform && sudo scripts/verify.sh platform
 sudo platform/create-readonly-key.sh --allow-ip <analytics machine IP>
 
@@ -60,6 +60,7 @@ To try the notebooks without a platform, leave `TD_ES_HOST` empty and run `scrip
 | [docs/INSTALL.md](docs/INSTALL.md) | Installation, verification, upgrade, revert, troubleshooting |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design, data flows, security posture |
 | [docs/DETECTION-COVERAGE.md](docs/DETECTION-COVERAGE.md) | Rule sets, OT protocols decoded and not decoded, floods, layer 2 watch, what the sensor cannot see, turning on more community rules |
+| [docs/attack/README.md](docs/attack/README.md) | MITRE ATT&CK coverage per tactic and ATT&CK Navigator layers, generated from the rule tags |
 | [docs/DETECTION-VALIDATION.md](docs/DETECTION-VALIDATION.md) | Validating rules in a lab with Atomic Red Team and single commands |
 | [docs/FIELD-MAPPING.md](docs/FIELD-MAPPING.md) | HELK field names mapped to the platform's ECS names |
 | [docs/demo/README.md](docs/demo/README.md) | Feature map, ATT&CK and framework alignment, demo flow, known limitations |
@@ -82,7 +83,7 @@ Each release publishes the images to the GitHub Container Registry, built by [`.
 ## Limits
 
 - **Detects, does not block.** The sensor receives a mirrored copy of traffic; it alerts and records, and cannot stop or shape traffic.
-- **OT monitoring is passive.** See [docs/DETECTION-COVERAGE.md](docs/DETECTION-COVERAGE.md).
+- **OT monitoring is passive.** Proprietary industrial protocols (Honeywell CDA, ABB, Emerson, Yokogawa and others) are seen as connections, not decoded. See [docs/DETECTION-COVERAGE.md](docs/DETECTION-COVERAGE.md).
 - **Validate detections in a lab before production use** ([docs/DETECTION-VALIDATION.md](docs/DETECTION-VALIDATION.md)).
 
 ## Licence

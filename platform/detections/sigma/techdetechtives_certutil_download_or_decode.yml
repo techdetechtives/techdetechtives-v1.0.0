@@ -9,9 +9,9 @@ description: >
 author: TechDetechtives
 date: 2026-10-05
 tags:
-  - attack.command_and_control
+  - attack.command-and-control
   - attack.t1105
-  - attack.defense_evasion
+  - attack.stealth
   - attack.t1140
 logsource:
   category: process_creation

@@ -17,3 +17,4 @@ network/certs/*
 !network/certs/.gitkeep
 network/advisories/*
 !network/advisories/README.md
+lab/validation/results-*.json
