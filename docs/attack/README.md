@@ -34,7 +34,7 @@ A technique counted here means at least one rule looks for it, not that every wa
 
 | Technique | Name | Rules |
 | --- | --- | --- |
-| T1190 | Exploit Public-Facing Application | Suricata 1900401: Exploit - PHP-CGI argument injection with a soft hyphen (CVE-2024-4577); Suricata 1900402: Exploit - PHP-CGI option injection turns on remote code (CVE-2012-1823 family); Sigma: Web Server or PHP Starts a Shell on Linux; Sigma: Web Server or PHP Starts a Shell on Windows |
+| T1190 | Exploit Public-Facing Application | Suricata 1900401: Exploit - PHP-CGI argument injection with a soft hyphen (CVE-2024-4577); Suricata 1900402: Exploit - PHP-CGI option injection turns on remote code (CVE-2012-1823 family); Sigma: GeoServer Server Starts a Shell (CVE-2026-120705); Sigma: Web Server or PHP Starts a Shell on Linux; Sigma: Web Server or PHP Starts a Shell on Windows |
 | T1566.001 | Phishing: Spearphishing Attachment | Sigma: Office Application Starting a Script Interpreter |
 
 ### Execution (TA0002)
@@ -45,7 +45,7 @@ A technique counted here means at least one rule looks for it, not that every wa
 | T1053.005 | Scheduled Task/Job: Scheduled Task | Sigma: Scheduled Task Created to Run a Script or a User-Writable File |
 | T1059.001 | Command and Scripting Interpreter: PowerShell | Suricata 1900002: Hunting - PowerShell user agent in an HTTP request; Sigma: PowerShell Script Decodes Base64 and Invokes the Result; Sigma: PowerShell Encoded Command With Hidden Window; Sigma: Web Server or PHP Starts a Shell on Windows; YARA: TechDetechtives_Script_Base64_Decode_And_Invoke; YARA: TechDetechtives_PowerShell_Download_And_Run; YARA: TechDetechtives_PowerShell_Encoded_Launcher |
 | T1059.003 | Command and Scripting Interpreter: Windows Command Shell | Sigma: Web Server or PHP Starts a Shell on Windows |
-| T1059.004 | Command and Scripting Interpreter: Unix Shell | Sigma: Download Piped Directly Into a Shell; Sigma: Reverse Shell Command Line on Linux; Sigma: Web Server or PHP Starts a Shell on Linux; YARA: TechDetechtives_PHP_Reverse_Shell |
+| T1059.004 | Command and Scripting Interpreter: Unix Shell | Sigma: GeoServer Server Starts a Shell (CVE-2026-120705); Sigma: Download Piped Directly Into a Shell; Sigma: Reverse Shell Command Line on Linux; Sigma: Web Server or PHP Starts a Shell on Linux; YARA: TechDetechtives_PHP_Reverse_Shell |
 | T1059.005 | Command and Scripting Interpreter: Visual Basic | YARA: TechDetechtives_Script_Runs_Command_Through_WScript_Shell |
 | T1059.007 | Command and Scripting Interpreter: JavaScript | YARA: TechDetechtives_Script_Runs_Command_Through_WScript_Shell |
 | T1204.002 | User Execution: Malicious File | Sigma: Office Application Starting a Script Interpreter; YARA: TechDetechtives_Shortcut_Starts_Script_Interpreter |
@@ -219,7 +219,7 @@ A technique counted here means at least one rule looks for it, not that every wa
 | blue (`#6baed6`) | Rule; no Atomic Red Team test for the technique: validate manually | 7 |
 | red (`#e34a33`) | Atomic Red Team tests exist; no TechDetechtives rule (gap) | 280 |
 
-Sigma rules with a paired Atomic Red Team test that expects an alert: 17 of 26. Sigma rules marked `atomic: none` (tests exist for their techniques, none fits): 3. Yellow techniques are those whose only rules are such Sigma rules, or Suricata and YARA rules: Atomic Red Team tests rarely send traffic or files the sensor can read.
+Sigma rules with a paired Atomic Red Team test that expects an alert: 17 of 27. Sigma rules marked `atomic: none` (tests exist for their techniques, none fits): 3. Yellow techniques are those whose only rules are such Sigma rules, or Suricata and YARA rules: Atomic Red Team tests rarely send traffic or files the sensor can read.
 
 ### Largest gaps (top 40 by number of Atomic Red Team tests)
 
