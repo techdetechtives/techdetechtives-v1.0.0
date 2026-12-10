@@ -4,7 +4,7 @@ Every TechDetechtives Suricata, Sigma and YARA rule carries the MITRE ATT&CK tec
 
 | File | Domain | ATT&CK version | Techniques |
 | --- | --- | --- | --- |
-| [techdetechtives-enterprise.json](techdetechtives-enterprise.json) | Enterprise | 20.1 | 36 |
+| [techdetechtives-enterprise.json](techdetechtives-enterprise.json) | Enterprise | 20.1 | 37 |
 | [techdetechtives-ics.json](techdetechtives-ics.json) | ICS | 20.1 | 19 |
 | [techdetechtives-validation.json](techdetechtives-validation.json) | Enterprise, validation status ([below](#validation-with-atomic-red-team)) | 20.1 | 316 |
 
@@ -112,6 +112,7 @@ A technique counted here means at least one rule looks for it, not that every wa
 
 | Technique | Name | Rules |
 | --- | --- | --- |
+| T1071 | Application Layer Protocol | Sigma: Threat Intelligence Match |
 | T1105 | Ingress Tool Transfer | Sigma: certutil Used to Download or Decode a File; Sigma: Download Piped Directly Into a Shell; YARA: TechDetechtives_PowerShell_Download_And_Run |
 | T1568 | Dynamic Resolution | Suricata 1900001: Policy - DNS query for dynamic DNS domain (duckdns.org) |
 
@@ -215,11 +216,11 @@ A technique counted here means at least one rule looks for it, not that every wa
 | Colour | Meaning | Techniques |
 | --- | --- | --- |
 | green (`#31a354`) | Rule and a paired Atomic Red Team test | 22 |
-| yellow (`#fdd835`) | Rule; Atomic Red Team tests exist but none is paired | 7 |
+| yellow (`#fdd835`) | Rule; Atomic Red Team tests exist but none is paired | 8 |
 | blue (`#6baed6`) | Rule; no Atomic Red Team test for the technique: validate manually | 7 |
-| red (`#e34a33`) | Atomic Red Team tests exist; no TechDetechtives rule (gap) | 280 |
+| red (`#e34a33`) | Atomic Red Team tests exist; no TechDetechtives rule (gap) | 279 |
 
-Sigma rules with a paired Atomic Red Team test that expects an alert: 17 of 26. Sigma rules marked `atomic: none` (tests exist for their techniques, none fits): 3. Yellow techniques are those whose only rules are such Sigma rules, or Suricata and YARA rules: Atomic Red Team tests rarely send traffic or files the sensor can read.
+Sigma rules with a paired Atomic Red Team test that expects an alert: 17 of 27. Sigma rules marked `atomic: none` (tests exist for their techniques, none fits): 4. Yellow techniques are those whose only rules are such Sigma rules, or Suricata and YARA rules: Atomic Red Team tests rarely send traffic or files the sensor can read.
 
 ### Largest gaps (top 40 by number of Atomic Red Team tests)
 

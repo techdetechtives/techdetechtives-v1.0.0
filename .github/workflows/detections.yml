@@ -15,6 +15,7 @@ on:
       - "platform/detections/**"
       - "platform/tests/**"
       - "rulefactory/**"
+      - "intel/**"
       - "scripts/verify.sh"
       - "scripts/attack_layers.py"
       - "scripts/attack_data.py"
@@ -28,6 +29,7 @@ on:
       - "platform/detections/**"
       - "platform/tests/**"
       - "rulefactory/**"
+      - "intel/**"
       - "scripts/verify.sh"
       - "scripts/attack_layers.py"
       - "scripts/attack_data.py"
@@ -63,5 +65,7 @@ jobs:
         run: python3 -m unittest discover -s platform/tests -v
       - name: Rule factory tests
         run: python3 -m unittest discover -s rulefactory/tests -v
+      - name: Threat intelligence tests
+        run: python3 -m unittest discover -s intel/tests -v
       - name: Repository checks
         run: scripts/verify.sh repo

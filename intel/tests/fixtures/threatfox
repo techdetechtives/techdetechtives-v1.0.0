@@ -1,0 +1,7 @@
+{"query_status":"ok","data":[
+ {"ioc":"evil-c2.example.net","ioc_type":"domain","threat_type":"botnet_cc","malware_printable":"Cobalt Strike"},
+ {"ioc":"45.9.148.108:443","ioc_type":"ip:port","threat_type":"botnet_cc","malware_printable":"AsyncRAT"},
+ {"ioc":"https://payload.example.org/drop/load.ps1","ioc_type":"url","threat_type":"payload_delivery","malware_printable":"Lumma Stealer"},
+ {"ioc":"44d88612fea8a8f36de82e1278abb02f","ioc_type":"md5_hash","threat_type":"payload","malware_printable":"EICAR"},
+ {"ioc":"good.allowed.example.com","ioc_type":"domain","threat_type":"botnet_cc","malware_printable":"Test"}
+]}

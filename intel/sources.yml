@@ -1,0 +1,444 @@
+# TechDetechtives threat intelligence: the source catalogue.
+# Copyright (c) 2026 TechDetechtives. MIT licence (see LICENSE).
+#
+# Every outside source td-intel may download is listed here, with its licence.
+# Nothing here is copied into this repository: "sync" downloads into the local
+# mirror ($TD_INTEL_HOME/mirror), "bundle" packs the mirror for a machine
+# without internet access, and "build" works from the mirror alone.
+#
+# Fields
+#   id          short name, also the mirror folder
+#   kind        indicators (IOC lists), vulns (CVE data) or rules (rule sets)
+#   url         where to get it; or url_env, a setting holding the address
+#   method      GET (default) or POST, with body (JSON) or form (form fields)
+#   pages       for paged APIs (OTX): most pages fetched in one sync
+#   file        a file instead of a download (your own list), relative to intel/
+#   format      the parser (td_intel/parsers.py); for rules: git, zip or tar.gz
+#   types       for "lines" and "csv": what each entry is (ip, cidr, domain, url, md5, sha1, sha256)
+#   key_env     setting holding an API key; the source is skipped while it is empty
+#   key_header  the header that carries it (Auth-Key, X-OTX-API-KEY, Authorization, ...);
+#               without one, the key goes into the address where it says {key}
+#   enabled     used by default. Sources that need a key are only used once the key is set
+#   use         where its indicators go: zeek (platform intel), firewall (block
+#               lists), dns (RPZ zone), lookup (td-intel lookup only)
+#   notice      true: a match on the platform becomes an alert (Zeek notice);
+#               false: it is only recorded in the intel log, for hunting
+#   confidence  high, medium or low; shown with every match
+#   every_hours fetch no more often than this (the source's own fair-use rule)
+#   max_age_days build refuses a mirrored copy older than this (stale lists make false alerts)
+#   licence     the terms, in short; read the source's own page before relying on it
+#
+# Licence notes that decide what you may do:
+#   * abuse.ch: Feodo Tracker and SSLBL are CC0. URLhaus, ThreatFox and
+#     MalwareBazaar need a free Auth-Key, are free for non-profit use, and need a
+#     paid subscription (through Spamhaus) for commercial use. Their data may not
+#     be used to train AI models.
+#   * Spamhaus DROP: free for any use; keep the date and copyright text with the
+#     data; fetch at most once an hour (once a day is enough).
+#   * Rule sets keep their own licences (DRL 1.1, GPL-3.0, Apache-2.0, MIT,
+#     Elastic License 2.0). They are mirrored for local use and never copied here.
+
+sources:
+
+  # ---- your own list: indicators you add by hand ---------------------------
+  - id: local
+    kind: indicators
+    file: local-indicators.txt
+    format: auto
+    enabled: true
+    use: [zeek, firewall, dns, lookup]
+    notice: true
+    confidence: high
+    licence: Yours
+    about: Indicators you add yourself, one per line (address, network, domain, URL or file hash)
+
+  # ---- IP and network block lists, no key ----------------------------------
+  - id: spamhaus-drop-v4
+    kind: indicators
+    url: https://www.spamhaus.org/drop/drop_v4.json
+    format: spamhaus-json
+    enabled: true
+    use: [zeek, firewall, lookup]
+    notice: true
+    confidence: high
+    every_hours: 24
+    max_age_days: 7
+    licence: "Spamhaus DROP terms: free for any use, keep date and copyright with the data"
+    about: Networks run by criminals or hijacked; Spamhaus advises dropping all traffic to and from them (EDROP was merged into DROP in April 2024)
+
+  - id: spamhaus-drop-v6
+    kind: indicators
+    url: https://www.spamhaus.org/drop/drop_v6.json
+    format: spamhaus-json
+    enabled: true
+    use: [zeek, firewall, lookup]
+    notice: true
+    confidence: high
+    every_hours: 24
+    max_age_days: 7
+    licence: "Spamhaus DROP terms: free for any use, keep date and copyright with the data"
+    about: The IPv6 DROP list
+
+  - id: feodo-c2
+    kind: indicators
+    url: https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.txt
+    format: lines
+    types: [ip]
+    enabled: true
+    use: [zeek, firewall, lookup]
+    notice: true
+    confidence: high
+    every_hours: 1
+    max_age_days: 2
+    licence: CC0 (abuse.ch terms 3.4)
+    about: Botnet command servers (Emotet successors, QakBot, Pikabot and others) active now, low false positives
+
+  - id: et-compromised
+    kind: indicators
+    url: https://rules.emergingthreats.net/blockrules/compromised-ips.txt
+    format: lines
+    types: [ip]
+    enabled: true
+    use: [zeek, firewall, lookup]
+    notice: true
+    confidence: medium
+    every_hours: 24
+    max_age_days: 7
+    licence: "Proofpoint Emerging Threats Open: free to use, see rules.emergingthreats.net"
+    about: Hosts Proofpoint has seen compromised and attacking
+
+  - id: cins-army
+    kind: indicators
+    url: https://cinsscore.com/list/ci-badguys.txt
+    format: lines
+    types: [ip]
+    enabled: true
+    use: [zeek, firewall, lookup]
+    notice: false
+    confidence: low
+    every_hours: 24
+    max_age_days: 7
+    licence: "Collective Intelligence Network Security: free list, no stated licence"
+    about: Addresses with a poor reputation score (mostly scanners and brute forcers); hunting and blocking, not alerting
+
+  - id: blocklist-de
+    kind: indicators
+    url: https://lists.blocklist.de/lists/all.txt
+    format: lines
+    types: [ip]
+    enabled: true
+    use: [firewall, lookup]
+    notice: false
+    confidence: low
+    every_hours: 12
+    max_age_days: 3
+    licence: "blocklist.de: free, no stated licence"
+    about: Addresses reported attacking SSH, mail, FTP and web servers in the last 48 hours
+
+  - id: ipsum-3
+    kind: indicators
+    url: https://raw.githubusercontent.com/stamparm/ipsum/master/levels/3.txt
+    format: lines
+    types: [ip]
+    enabled: true
+    use: [zeek, firewall, lookup]
+    notice: false
+    confidence: medium
+    every_hours: 24
+    max_age_days: 3
+    licence: Unlicense
+    about: Addresses on three or more public block lists at once (an aggregate of about 30 lists)
+
+  - id: firehol-level1
+    kind: indicators
+    url: https://raw.githubusercontent.com/firehol/blocklist-ipsets/master/firehol_level1.netset
+    format: lines
+    types: [cidr]
+    enabled: false
+    use: [firewall]
+    notice: false
+    confidence: high
+    every_hours: 24
+    max_age_days: 7
+    licence: "FireHOL aggregate; each list inside keeps its own terms"
+    about: A firewall-ready aggregate (DROP, Feodo, bogons and others). Firewall only, because it repeats the lists above and includes unrouted ranges
+
+  - id: tor-exits
+    kind: indicators
+    url: https://check.torproject.org/torbulkexitlist
+    format: lines
+    types: [ip]
+    enabled: false
+    use: [zeek, lookup]
+    notice: false
+    confidence: low
+    every_hours: 6
+    max_age_days: 2
+    licence: "Tor Project: public"
+    about: Tor exit relays. Not malicious in itself; turn on where Tor has no business reaching your hosts
+
+  # ---- abuse.ch with a free Auth-Key (non-profit use; commercial needs a subscription)
+  - id: threatfox
+    kind: indicators
+    url: https://threatfox-api.abuse.ch/api/v1/
+    method: POST
+    body: {query: get_iocs, days: 7}
+    format: threatfox-json
+    key_env: TD_INTEL_ABUSECH_KEY
+    key_header: Auth-Key
+    enabled: true
+    use: [zeek, firewall, dns, lookup]
+    notice: true
+    confidence: high
+    every_hours: 1
+    max_age_days: 2
+    licence: "abuse.ch: free for non-profit use; commercial use needs a Spamhaus subscription; no AI training"
+    about: Malware command servers, payload hosts and hashes, with the malware family
+
+  - id: urlhaus
+    kind: indicators
+    url: https://urlhaus-api.abuse.ch/v2/files/exports/{key}/recent.csv
+    format: urlhaus-csv
+    key_env: TD_INTEL_ABUSECH_KEY
+    enabled: true
+    use: [zeek, dns, lookup]
+    notice: true
+    confidence: high
+    every_hours: 1
+    max_age_days: 2
+    licence: "abuse.ch: free for non-profit use; commercial use needs a Spamhaus subscription; no AI training"
+    about: URLs serving malware now
+
+  - id: malwarebazaar
+    kind: indicators
+    url: https://mb-api.abuse.ch/api/v1/
+    method: POST
+    form: {query: get_recent, selector: time}
+    format: bazaar-json
+    key_env: TD_INTEL_ABUSECH_KEY
+    key_header: Auth-Key
+    enabled: true
+    use: [zeek, lookup]
+    notice: true
+    confidence: high
+    every_hours: 1
+    max_age_days: 3
+    licence: "abuse.ch: free for non-profit use; commercial use needs a Spamhaus subscription; no AI training"
+    about: Hashes of malware samples shared in the last hour (Zeek hashes every file it sees)
+
+  # ---- other free sources -------------------------------------------------
+  - id: loldrivers
+    kind: indicators
+    url: https://www.loldrivers.io/api/drivers.json
+    format: loldrivers-json
+    enabled: true
+    use: [zeek, lookup]
+    notice: true
+    confidence: high
+    every_hours: 24
+    max_age_days: 30
+    licence: Apache-2.0
+    about: Vulnerable and malicious Windows drivers used to switch off security tools (bring your own vulnerable driver)
+
+  # ---- your own intelligence platforms (address and key are settings) ------
+  - id: misp
+    kind: indicators
+    url_env: TD_INTEL_MISP_URL
+    path: /attributes/restSearch
+    method: POST
+    body: {returnFormat: json, to_ids: 1, last: 14d, enforceWarninglist: 1}
+    format: misp-json
+    key_env: TD_INTEL_MISP_KEY
+    key_header: Authorization
+    enabled: true
+    use: [zeek, firewall, dns, lookup]
+    notice: true
+    confidence: medium
+    every_hours: 1
+    max_age_days: 2
+    licence: "Your MISP instance; each event keeps its own sharing (TLP) level"
+    about: Attributes marked for detection (to_ids) in the last 14 days, warning lists applied
+
+  - id: opencti
+    kind: indicators
+    url_env: TD_INTEL_OPENCTI_FEED_URL
+    format: csv
+    csv_value_column: value
+    csv_type_column: type
+    key_env: TD_INTEL_OPENCTI_TOKEN
+    key_header: Authorization
+    key_prefix: "Bearer "
+    enabled: true
+    use: [zeek, firewall, dns, lookup]
+    notice: true
+    confidence: medium
+    every_hours: 1
+    max_age_days: 2
+    licence: "Your OpenCTI instance (Community Edition is Apache-2.0)"
+    about: An OpenCTI CSV feed (Data sharing, CSV feeds) of indicators
+
+  - id: otx
+    kind: indicators
+    url: https://otx.alienvault.com/api/v1/pulses/subscribed?modified_since={since}&limit=50
+    format: otx-json
+    pages: 20
+    key_env: TD_INTEL_OTX_KEY
+    key_header: X-OTX-API-KEY
+    enabled: true
+    use: [zeek, lookup]
+    notice: false
+    confidence: low
+    every_hours: 6
+    max_age_days: 3
+    licence: "LevelBlue (AlienVault) OTX terms: free account"
+    about: Indicators from the pulses your OTX account subscribes to. Quality varies by pulse, so hunting only unless you curate them
+
+  # ---- vulnerability priority (what to patch or watch first) ----------------
+  - id: cisa-kev
+    kind: vulns
+    url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    format: kev-json
+    enabled: true
+    use: [lookup]
+    every_hours: 3
+    max_age_days: 7
+    licence: US government work, public
+    about: Vulnerabilities attackers are exploiting now; the rule factory drafts rules from it
+
+  - id: epss
+    kind: vulns
+    url: https://epss.empiricalsecurity.com/epss_scores-current.csv.gz
+    format: epss-csv
+    enabled: true
+    use: [lookup]
+    every_hours: 24
+    max_age_days: 7
+    licence: "FIRST EPSS: free to use, cite FIRST"
+    about: The daily probability that each CVE is exploited in the next 30 days
+
+  # ---- rule sets, mirrored for offline use ----------------------------------
+  - id: sigmahq
+    kind: rules
+    url: https://github.com/SigmaHQ/sigma.git
+    format: git
+    enabled: true
+    every_hours: 24
+    licence: Detection Rule License 1.1
+    about: The main community Sigma rule set; Security Onion imports it
+
+  - id: yara-forge-core
+    kind: rules
+    url: https://github.com/YARAHQ/yara-forge/releases/latest/download/yara-forge-rules-core.zip
+    format: zip
+    enabled: true
+    every_hours: 24
+    licence: "Per rule, recorded in each rule's meta; the package is GPL-3.0 tooling"
+    about: Curated YARA rules from about 70 repositories, checked to compile and tuned for few false positives
+
+  - id: cisa-detection-rules
+    kind: rules
+    url: https://github.com/cisagov/Detection_Rules.git
+    format: git
+    enabled: true
+    every_hours: 24
+    licence: "US government work (CISA), provided as is; no licence file"
+    about: CISA's Sigma rules, including the BOD 26-04 triage rules for high-risk exploited vulnerabilities; review before enabling
+
+  - id: signature-base
+    kind: rules
+    url: https://github.com/Neo23x0/signature-base.git
+    format: git
+    enabled: true
+    every_hours: 24
+    licence: Detection Rule License 1.1
+    about: Florian Roth's YARA rules and IOC files (already inside YARA Forge; mirrored for the IOC lists)
+
+  - id: et-open
+    kind: rules
+    url: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz
+    format: tar.gz
+    enabled: true
+    every_hours: 24
+    licence: "Emerging Threats Open (most rules BSD, some GPL-2.0)"
+    about: The open Suricata rule set the platform loads
+
+  - id: nuclei-templates
+    kind: rules
+    url: https://github.com/projectdiscovery/nuclei-templates.git
+    format: git
+    enabled: true
+    every_hours: 24
+    licence: MIT
+    about: Exploit checks for known CVEs; the rule factory drafts Suricata rules from them
+
+  - id: loldrivers-repo
+    kind: rules
+    url: https://github.com/magicsword-io/LOLDrivers.git
+    format: git
+    enabled: false
+    every_hours: 24
+    licence: Apache-2.0
+    about: Driver data plus ready-made Sigma, YARA and Windows block-policy (WDAC) files
+
+  - id: splunk-security-content
+    kind: rules
+    url: https://github.com/splunk/security_content.git
+    format: git
+    enabled: false
+    every_hours: 168
+    licence: Apache-2.0
+    about: Splunk detections (SPL) with attack data; reference for ideas, not loadable as is
+
+  - id: elastic-detection-rules
+    kind: rules
+    url: https://github.com/elastic/detection-rules.git
+    format: git
+    enabled: false
+    every_hours: 168
+    licence: Elastic License 2.0
+    about: Elastic Security rules (KQL, EQL, ES|QL); reference, and the same licence as the platform's Elastic parts
+
+  - id: falco-rules
+    kind: rules
+    url: https://github.com/falcosecurity/rules.git
+    format: git
+    enabled: false
+    every_hours: 168
+    licence: Apache-2.0
+    about: Runtime rules for Linux hosts and containers, for sites that run Falco
+
+  - id: chronicle-detection-rules
+    kind: rules
+    url: https://github.com/chronicle/detection-rules.git
+    format: git
+    enabled: false
+    every_hours: 168
+    licence: Apache-2.0
+    about: Google SecOps YARA-L 2.0 rules; reference only (needs Google SecOps to run)
+
+  - id: panther-analysis
+    kind: rules
+    url: https://github.com/panther-labs/panther-analysis.git
+    format: git
+    enabled: false
+    every_hours: 168
+    licence: Apache-2.0
+    about: Panther's Python detections, strong on cloud and SaaS logs; reference only
+
+  - id: anvilogic-armory
+    kind: rules
+    url: https://github.com/anvilogic-forge/armory.git
+    format: git
+    enabled: false
+    every_hours: 168
+    licence: GPL-3.0
+    about: Anvilogic detections; reference only
+
+  - id: delivr-to-detections
+    kind: rules
+    url: https://github.com/delivr-to/detections.git
+    format: git
+    enabled: false
+    every_hours: 168
+    licence: "No licence file: read for reference only, do not copy rules into your own sets"
+    about: Sigma and YARA rules for phishing payload delivery (HTML smuggling, ISO, LNK, OneNote)
