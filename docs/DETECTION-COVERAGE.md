@@ -29,6 +29,7 @@ Logs from endpoints (Elastic Agent) are checked by Sigma rules. All alerts land 
 | Floods | Suricata | 17 | ICMP, TCP SYN and UDP floods from one address or at one host, oversized pings, reflection and amplification, connection floods at controller ports, fragment floods, IPv6 router advertisement floods |
 | Web attacks | Suricata | 4 | PHP-CGI argument and option injection (CVE-2024-4577, CVE-2012-1823 family), web shell commands in request parameters, PHP code that runs commands sent in a request body |
 | General network | Suricata | 2 | Dynamic DNS lookups, PowerShell fetching over plain HTTP |
+| Threat intelligence | Sigma, on Zeek intel notices | 1 | An address, network, domain, URL or file hash on a list marked for alerting (botnet command servers, malware downloads, Spamhaus DROP, vulnerable drivers, your MISP, OpenCTI or own list), seen in a connection, DNS query, HTTP request, TLS certificate or file. Needs `td-intel install` ([intel/README.md](../intel/README.md)) |
 | Exploited CVEs | Suricata, Sigma, YARA | As drafted | Rules the rule factory drafts for newly exploited remote-code-execution flaws, after an analyst approves them (see [rulefactory/README.md](../rulefactory/README.md)) |
 | Files | YARA | 13 | PHP reverse shells, Mimikatz, PowerShell download cradles and encoded launchers, AMSI bypass scripts, web shells, malicious shortcuts, script droppers, reflective loaders; TRITON framework files, SCADA attack modules, scripts that stop or reprogram a controller |
 
@@ -182,5 +183,7 @@ The platform enables only part of what it carries, to keep noise down. These are
 - **Sigma.** In Detections, search `so_detection.language:sigma AND so_detection.severity:high AND so_detection.isEnabled:false`, review, select the ones you want and enable them. To have future imports switched on as well, change `enabledSigmaRules` under Administration, Configuration, soc, config, server, modules, elastalertengine. Expect more alerts and therefore more tickets; raise `TD_TICKET_MIN_SEVERITY` to 3 first if in doubt.
 - **Suricata.** The Emerging Threats Open set is on by default and includes its SCADA rules. Search `so_detection.language:suricata AND so_detection.title:*SCADA*` to see them and enable the disabled ones that fit your plant.
 - **YARA.** More rule repositories can be added under Administration, Configuration, soc, config, server, modules, strelkaengine, rulesRepos. The platform needs internet access to fetch them, and each repository has its own licence.
+
+- **Threat intelligence and block lists.** `td-intel` mirrors feeds and rule sets, also for isolated networks, and writes the platform's intel file and firewall and DNS block lists ([intel/README.md](../intel/README.md)). Which community rule sets and feeds are worth adding, and their licences, are in [THREAT-INTEL.md](THREAT-INTEL.md).
 
 Turn things on a batch at a time and watch the Alerts page for a day before the next batch.

@@ -1,0 +1,6 @@
+{"response":{"Attribute":[
+ {"type":"ip-dst|port","value":"203.0.113.200|8443","event_id":"12"},
+ {"type":"ip-dst|port","value":"185.220.101.5|8443","event_id":"12"},
+ {"type":"filename|sha256","value":"evil.dll|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","event_id":"13"},
+ {"type":"comment","value":"ignored","event_id":"13"}
+]}}

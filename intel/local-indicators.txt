@@ -1,0 +1,7 @@
+# Your own indicators, one per line: an IP address, a network (CIDR), a domain,
+# a URL or a file hash (MD5, SHA-1 or SHA-256). Text after "#" is a note and is
+# carried into the platform's intel record.
+#
+# Example, used by the detection test in platform/detections/validation.yml
+# (uncomment it in the lab, then run td-intel build and install):
+# intel-test.techdetechtives.invalid   # lab test: any DNS lookup of this name alerts

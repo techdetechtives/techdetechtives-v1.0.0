@@ -1,0 +1,2 @@
+allowed.example.com
+162.243.103.0/24

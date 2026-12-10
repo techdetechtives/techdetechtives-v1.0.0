@@ -616,6 +616,23 @@ checks:
         note: >
           The tool repeats its answer about every two seconds; twenty unasked
           answers from one card within a minute is the figure the script uses.
+  - rule: sigma/techdetechtives_intel_match.yml
+    title: TechDetechtives - Threat Intelligence Match
+    technique: T1071
+    platform: network
+    needs: td-intel indicators installed on the platform (intel/README.md), with the lab test line in intel/local-indicators.txt uncommented before td-intel build
+    atomic: none
+    atomic_reason: The T1071 tests make web or DNS requests to destinations of their own choosing; the rule fires on whatever is on the installed lists, so the test uses an indicator the lab controls.
+    tests:
+      - kind: manual
+        name: DNS lookup of the lab test indicator
+        plain: 'nslookup intel-test.techdetechtives.invalid     (from any lab machine whose DNS traffic the sensor sees)'
+        expect: alert
+        confirmed: "no"
+        note: >
+          The name does not exist and the lookup fails, which is expected: Zeek
+          matches the query itself. Allow a few minutes after td-intel install
+          for the platform to copy the intel file to the sensors.
   - rule: sigma/techdetechtives_l2_mac_flooding.yml
     title: TechDetechtives - Many New Network Cards Within a Minute (MAC Flooding)
     technique: T1498
