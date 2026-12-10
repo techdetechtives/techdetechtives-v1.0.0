@@ -1,0 +1,8 @@
+################################################################
+# abuse.ch URLhaus Database Dump (CSV - recent URLs only)      #
+################################################################
+#
+# id,dateadded,url,url_status,last_online,threat,tags,urlhaus_link,reporter
+"3400001","2026-12-10 20:01:02","http://198.51.100.77/bins/mozi.m","online","2026-12-10 20:01:02","malware_download","elf,Mozi","https://urlhaus.abuse.ch/url/3400001/","lrz_urlhaus"
+"3400002","2026-12-10 20:05:00","https://files.badhost.example/a/inv.zip","online","2026-12-10 20:05:00","malware_download","zip","https://urlhaus.abuse.ch/url/3400002/","anonymous"
+"3400003","2026-12-10 19:00:00","http://old.example.net/x.exe","offline","","malware_download","exe","https://urlhaus.abuse.ch/url/3400003/","anonymous"

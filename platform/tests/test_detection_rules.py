@@ -224,6 +224,10 @@ SIGMA_CASES = {
         [notice("TechDetechtives::Address_Has_New_Card"), notice("TechDetechtives::Software_Set_Card_Address"),
          notice("TechDetechtives::ARP_Request_Flood")],
         [notice("TechDetechtives::Address_Taken_Over"), notice("CaptureLoss::Too_Much_Loss")]),
+    "techdetechtives_intel_match.yml": (
+        [notice("Intel::Notice")],
+        [notice("TechDetechtives::Address_Taken_Over"), notice("SSL::Invalid_Server_Cert"),
+         {"event.dataset": "zeek.intel", "notice.note": "Intel::Notice"}]),
 }
 
 

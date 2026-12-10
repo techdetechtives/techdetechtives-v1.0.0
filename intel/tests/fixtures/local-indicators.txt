@@ -1,0 +1,3 @@
+# test list
+intel-test.techdetechtives.invalid   # lab test
+198.51.100.0/24  # documentation range: always dropped

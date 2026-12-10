@@ -1,0 +1,9 @@
+# Never flag or block these, whatever a feed says. One per line: an IP address,
+# a network (CIDR) or a domain (a domain covers its subdomains).
+# Private, loopback, link-local, multicast and other reserved ranges are always
+# left out and need no line here.
+#
+# Typical entries: your own public addresses, your DNS resolvers, your update
+# and backup services, content delivery networks you rely on.
+# 203.0.113.10
+# example.com
