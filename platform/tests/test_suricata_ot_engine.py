@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pcap import _checksum, _packet  # noqa: E402
+from pcap import _checksum, _packet, http_bytes  # noqa: E402
 from test_suricata_engine import _engine, run_suricata  # noqa: E402
 
 OUTSIDE = bytes([203, 0, 113, 50])
@@ -69,19 +69,33 @@ def modbus_write_coil(transaction: int) -> bytes:
 S7_WRITE = bytes.fromhex("0300002402f080" "32010000" "0500" "000e" "0005" "05" "01120a10020001000184000000" "0004000801")
 S7_READ = bytes.fromhex("0300001f02f080" "32010000" "0100" "000e" "0000" "04" "01120a10020001000084000000")
 IEC_COMMAND = bytes.fromhex("680e" "00000000" "2d" "01" "0600" "0100" "010000" "01")        # C_SC_NA_1
+IEC_INTERROGATION = bytes.fromhex("680e" "00000000" "64" "01" "0600" "0100" "000000" "14")   # C_IC_NA_1
 IEC_MEASURED = bytes.fromhex("6812" "00000000" "0d" "01" "0300" "0100" "030000" "0000a040" "00")
 MQTT_CONNECT = bytes.fromhex("101000044d5154540402003c0004746573745f")
+MODBUS_READ = struct.pack(">HHHBBHH", 1, 0, 6, 1, 3, 0, 10)
+SSH_HELLO = b"SSH-2.0-OpenSSH_9.6\r\n"
+
+
+def basic(credentials: str) -> bytes:
+    import base64
+    return http_bytes({"uri": "/", "headers": {"Authorization": "Basic " + base64.b64encode(credentials.encode()).decode()}})
 
 # name: (client, server, server port, requests, rules that must fire, rules that must not)
 CONVERSATIONS = {
     "S7 write from outside": (OUTSIDE, PLC, 102, [S7_WRITE], {1900154}, set()),
     "S7 read from outside": (OUTSIDE, PLC, 102, [S7_READ], set(), {1900154}),
     "IEC 104 command from outside": (OUTSIDE, PLC, 2404, [IEC_COMMAND], {1900162}, set()),
-    "IEC 104 measurement from outside": (OUTSIDE, PLC, 2404, [IEC_MEASURED], set(), {1900162}),
+    "IEC 104 measurement from outside": (OUTSIDE, PLC, 2404, [IEC_MEASURED], set(), {1900162, 1900163}),
     "DNP3 select from outside": (OUTSIDE, PLC, 20000, [dnp3(0x03)], {1900133}, set()),
     "DNP3 direct operate from outside": (OUTSIDE, PLC, 20000, [dnp3(0x05)], {1900134}, {1900133}),
     "DNP3 direct operate, no ack, from outside": (OUTSIDE, PLC, 20000, [dnp3(0x06)], {1900135}, set()),
-    "DNP3 read from outside": (OUTSIDE, PLC, 20000, [dnp3(0x01)], set(), {1900133, 1900134, 1900135}),
+    "DNP3 read from outside": (OUTSIDE, PLC, 20000, [dnp3(0x01)], {1900136}, {1900133, 1900134, 1900135}),
+    "DNP3 read from inside": (bytes([10, 0, 0, 17]), PLC, 20000, [dnp3(0x01)], set(), {1900136}),
+    "Modbus read from outside": (OUTSIDE, PLC, 502, [MODBUS_READ], {1900113}, {1900111}),
+    "IEC 104 interrogation from outside": (OUTSIDE, PLC, 2404, [IEC_INTERROGATION], {1900163}, {1900162}),
+    "SSH from outside": (OUTSIDE, PLC, 22, [SSH_HELLO], {1900176}, set()),
+    "Default password on a device web page": (bytes([10, 0, 0, 18]), PLC, 80, [basic("admin:admin")], {1900178}, set()),
+    "Other password on a device web page": (bytes([10, 0, 0, 19]), PLC, 80, [basic("admin:Pl4nt-2026!")], set(), {1900178}),
     "CIP write tag from outside": (OUTSIDE, PLC, 44818, [ENIP_REGISTER, enip("4d03910354616700c400010001000000")], {1900145}, set()),
     "CIP set attribute from outside": (OUTSIDE, PLC, 44818, [ENIP_REGISTER, enip("1003200124013007" "01")], {1900146}, {1900143}),
     "CIP network settings changed": (bytes([10, 0, 0, 9]), PLC, 44818, [ENIP_REGISTER, enip("100320f5240130050102030405")],
@@ -97,12 +111,16 @@ CONVERSATIONS = {
 }
 
 
-def _conversation(client, server, client_port, server_port, requests):
+def _conversation(client, server, client_port, server_port, requests, banner=b""):
     c, s = 1000, 5000
     frames = [_packet(client, server, client_port, server_port, c, 0, SYN),
               _packet(server, client, server_port, client_port, s, c + 1, SYN | ACK),
               _packet(client, server, client_port, server_port, c + 1, s + 1, ACK)]
     c, s = c + 1, s + 1
+    if banner:
+        frames.append(_packet(server, client, server_port, client_port, s, c, PSH | ACK, banner))
+        s += len(banner)
+        frames.append(_packet(client, server, client_port, server_port, c, s, ACK))
     for request in requests:
         frames.append(_packet(client, server, client_port, server_port, c, s, PSH | ACK, request))
         c += len(request)
@@ -127,6 +145,15 @@ def write_pcap(path: Path) -> dict:
         port = 41000 + index
         ports[port] = name
         frames += [(index * 2.0, frame) for frame in _conversation(client, server, port, server_port, requests)]
+    ports[42100] = "VNC served to outside"
+    frames += [(90.0, frame) for frame in _conversation(OUTSIDE, bytes([10, 0, 0, 20]), 42100, 5901, [b"RFB 003.008\n"],
+                                                       banner=b"RFB 003.008\n")]
+    ports[42200] = "TFTP write"
+    frames.append((95.0, _udp(bytes([10, 0, 0, 21]), PLC, 42200, 69, b"\x00\x02fw.bin\x00octet\x00")))
+    ports[42300] = "Long DNS name"
+    query = b"".join(bytes([len(label)]) + label for label in [b"a" * 60, b"b" * 60, b"c" * 20, b"example", b"org"]) + b"\x00"
+    frames.append((97.0, _udp(bytes([10, 0, 0, 22]), bytes([10, 0, 0, 53]), 42300, 53,
+                              struct.pack(">HHHHHH", 0x1234, 0x0100, 1, 0, 0, 0) + query + b"\x00\x01\x00\x01")))
     ports[42000] = "List Identity broadcast"
     frames.append((100.0, _udp(PLC, bytes([255, 255, 255, 255]), 42000, 44818,
                                struct.pack("<HHII8sI", 0x63, 0, 0, 0, b"\x00" * 8, 0))))
@@ -167,6 +194,11 @@ class SuricataOtEngine(unittest.TestCase):
     def test_list_identity_and_sweep(self):
         self.assertIn(1900148, self.raised.get("List Identity broadcast", set()))
         self.assertIn(1900175, self.raised.get("SYN sweep", set()))
+
+    def test_remote_access_tftp_and_dns(self):
+        self.assertIn(1900177, self.raised.get("VNC served to outside", set()))
+        self.assertIn(1900179, self.raised.get("TFTP write", set()))
+        self.assertIn(1900180, self.raised.get("Long DNS name", set()))
 
 
 if __name__ == "__main__":

@@ -278,6 +278,15 @@ SIGMA_CASES = {
     "techdetechtives_ot_account_password_reset.yml": (
         [{"EventID": 4724, "TargetUserName": "operator1"}],
         [{"EventID": 4723, "TargetUserName": "operator1"}, {"EventID": 4720}]),
+    "techdetechtives_ot_bacnet_alarm_settings_changed.yml": (
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "high-limit"},
+         {"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "event-enable"}],
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "read-property", "bacnet.property": "high-limit"},
+         {"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "present-value"}]),
+    "techdetechtives_ot_bacnet_point_out_of_service.yml": (
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "out-of-service"}],
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "read-property", "bacnet.property": "out-of-service"},
+         {"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "present-value"}]),
     "techdetechtives_l2_address_claimed_by_two_cards.yml": (
         [notice("TechDetechtives::Address_Claimed_By_Two_Cards")],
         [notice("TechDetechtives::Address_Taken_Over"), notice("SSL::Invalid_Server_Cert"),

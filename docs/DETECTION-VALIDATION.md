@@ -10,7 +10,7 @@ Most tests are from [Atomic Red Team](https://github.com/redcanaryco/atomic-red-
 
 ## Examples
 
-`validation.yml` holds every pairing: `checks` has one entry for each of the 41 Sigma rules, and `network_checks` (2), `web_network_checks` (3), `ot_network_checks` (8) and `flood_network_checks` (6) hold the Suricata tests. Rules drafted by the rule factory carry their pairing in their case file under `platform/detections/cases/`. The table shows a few of them; read the file for the rest.
+`validation.yml` holds every pairing: `checks` has one entry for each of the 43 Sigma rules, and `network_checks` (2), `web_network_checks` (3), `ot_network_checks` (11) and `flood_network_checks` (6) hold the Suricata tests. Rules drafted by the rule factory carry their pairing in their case file under `platform/detections/cases/`. The table shows a few of them; read the file for the rest.
 
 | Rule | Technique | Test | Expected |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Run one test at a time, and only the tests in the file. Running a whole techniqu
 
 ### What is paired
 
-22 rules have at least one Atomic Red Team test that should make them fire: 20 of the 41 Sigma rules, and Suricata rules 1900001 (dynamic DNS) and 1900311 (fast port scan). Some rules also have tests that should leave them quiet, which record a known limit. Of the other Sigma rules, 3 are marked `atomic: none` in `validation.yml`, with the reason no test fits (Atomic Red Team has tests for their techniques, but none does what the rule looks for), and 18 have no Atomic Red Team test for their technique on their platform at all (the industrial network and plant host rules tagged only with ATT&CK for ICS techniques, and three layer 2 rules); they are validated with the manual tests in the file. `platform/tests/test_validation.py` checks that every test id exists in the index under its technique and platform, and that no Sigma rule with tests available is left unpaired without a reason.
+22 rules have at least one Atomic Red Team test that should make them fire: 20 of the 43 Sigma rules, and Suricata rules 1900001 (dynamic DNS) and 1900311 (fast port scan). Some rules also have tests that should leave them quiet, which record a known limit. Of the other Sigma rules, 3 are marked `atomic: none` in `validation.yml`, with the reason no test fits (Atomic Red Team has tests for their techniques, but none does what the rule looks for), and 20 have no Atomic Red Team test for their technique on their platform at all (the industrial network and plant host rules tagged only with ATT&CK for ICS techniques, and three layer 2 rules); they are validated with the manual tests in the file. `platform/tests/test_validation.py` checks that every test id exists in the index under its technique and platform, and that no Sigma rule with tests available is left unpaired without a reason.
 
 ### The validation layer
 

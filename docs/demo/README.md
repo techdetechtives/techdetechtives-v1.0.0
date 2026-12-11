@@ -21,10 +21,10 @@ One monitoring stack for IT and OT networks: network IDS, endpoint detection, OT
 
 | Area | Feature | Aligned to |
 | --- | --- | --- |
-| Network IDS | Suricata with Emerging Threats Open plus 75 TechDetechtives rules (OT, floods, web attacks, general), each tagged with its ATT&CK technique | IDS/NSM; MITRE ATT&CK Enterprise and ICS; NIST CSF DE.CM; IEC 62443 SR 6.2 |
+| Network IDS | Suricata with Emerging Threats Open plus 83 TechDetechtives rules (OT, floods, web attacks, general), each tagged with its ATT&CK technique | IDS/NSM; MITRE ATT&CK Enterprise and ICS; NIST CSF DE.CM; IEC 62443 SR 6.2 |
 | Network security monitoring | Zeek connection and protocol records for every session, searchable on the platform | NSM; NIST CSF DE.CM, DE.AE; IEC 62443 SR 2.8, SR 6.1 |
-| OT protocol detection | 52 Suricata OT rules: Modbus, DNP3, EtherNet/IP-CIP, Siemens S7, IEC 104, Honeywell Experion, OT boundary crossing, rogue masters, discovery sweeps | MITRE ATT&CK for ICS; IEC 62443 SR 5.1, SR 6.2 |
-| OT operations via Zeek | 4 Sigma rules: BACnet device restart or silenced, BACnet objects changed, S7 program download or upload, S7 CPU identity or mode read | ATT&CK for ICS T0816, T0814, T0843, T0845, T0836, T0888, T0868 |
+| OT protocol detection | 60 Suricata OT rules: Modbus, DNP3, EtherNet/IP-CIP, Siemens S7, IEC 104, Honeywell Experion, OT boundary crossing, rogue masters, reads from outside, discovery sweeps, remote access from outside, default device passwords, TFTP writes | MITRE ATT&CK for ICS; IEC 62443 SR 5.1, SR 6.2 |
+| OT operations via Zeek | 6 Sigma rules: BACnet device restart or silenced, BACnet objects changed, BACnet alarm settings changed, BACnet point out of service, S7 program download or upload, S7 CPU identity or mode read | ATT&CK for ICS T0816, T0814, T0843, T0845, T0836, T0838, T0878, T0835, T0888, T0868 |
 | OT host detection | 14 Sigma rules for plant Windows and Linux hosts (Sysmon, Security, PowerShell, AppLocker, WDAC, Defender): remote access tools, PLC scanners, USB storage, project file and S7 library tampering, unsigned drivers, industrial services stopped, logs cleared, passwords reset | ATT&CK for ICS and its mitigations ([ICS-COVERAGE.md](../ICS-COVERAGE.md)) |
 | Honeywell Experion (C300/C200/ACE) | 6 rules following CISA ICSA-21-278-04, -23-194-06, -25-205-03 | ATT&CK for ICS T0886, T0866, T0843; vendor advisories |
 | Flood and DoS detection | 17 rate rules: ICMP, SYN, UDP floods, amplification, fragment floods, IPv6 RA floods, floods at controller ports | ATT&CK T1498.001, T1498.002, T1499.001, T1499.004, T1046; ICS T0814 |
@@ -39,13 +39,13 @@ One monitoring stack for IT and OT networks: network IDS, endpoint detection, OT
 | Deception | OpenCanary honeypot; each contact becomes an alert and a ticket | MITRE Engage; ATT&CK discovery and lateral movement |
 | Case management | DFIR-IRIS: one ticket per medium or higher alert | NIST CSF RS.MA, RS.AN; NIST SP 800-61 |
 | Threat hunting | Jupyter + Spark notebooks, td_hunt library | NIST CSF DE.AE |
-| Detection validation | 22 rules (20 of 41 Sigma, 2 Suricata) paired with Atomic Red Team tests in `platform/detections/validation.yml`, the rest with manual tests; lab runner and alert checker; validation layer: 24 techniques green (rule and paired test), 7 yellow, 7 blue (no test exists, validated manually), 278 red (tests exist, no rule) ([docs/attack/](../attack/README.md#validation-with-atomic-red-team)) | MITRE ATT&CK via Atomic Red Team |
+| Detection validation | 22 rules (20 of 43 Sigma, 2 Suricata) paired with Atomic Red Team tests in `platform/detections/validation.yml`, the rest with manual tests; lab runner and alert checker; validation layer: 24 techniques green (rule and paired test), 10 yellow, 8 blue (no test exists, validated manually), 275 red (tests exist, no rule) ([docs/attack/](../attack/README.md#validation-with-atomic-red-team)) | MITRE ATT&CK via Atomic Red Team |
 | ATT&CK coverage | Every Suricata, Sigma and YARA rule tagged with ATT&CK techniques, checked against MITRE's data; ATT&CK Navigator layers generated from the tags ([docs/attack/](../attack/README.md)) | MITRE ATT&CK Enterprise and ICS |
 | AI analyst assistance | 4 platform skills + 26 community skills | Analyst workflow |
 
 ## MITRE ATT&CK Enterprise coverage
 
-Tagged in the rule files: 38 Enterprise techniques (ATT&CK 20.1). The full list per tactic, with every rule, and the ATT&CK Navigator layers for showing it are in [docs/attack/README.md](../attack/README.md). The community rule sets on the platform add much wider coverage.
+Tagged in the rule files: 42 Enterprise techniques (ATT&CK 20.1). The full list per tactic, with every rule, and the ATT&CK Navigator layers for showing it are in [docs/attack/README.md](../attack/README.md). The community rule sets on the platform add much wider coverage.
 
 | Tactic | Technique | TechDetechtives rule |
 | --- | --- | --- |
@@ -71,6 +71,8 @@ Tagged in the rule files: 38 Enterprise techniques (ATT&CK 20.1). The full list 
 | Command and Control | T1105 Ingress Tool Transfer | certutil download; download piped into a shell; PowerShell download cradle (YARA) |
 | Command and Control | T1568 Dynamic Resolution | DNS query for a dynamic DNS domain (Suricata) |
 | Command and Control | T1219 Remote Access Tools | Remote access tool started (TeamViewer, AnyDesk, VNC and others) |
+| Initial Access / Lateral Movement | T1133, T1021.005, T1078.001 | Remote access ports and VNC screens crossing into the plant; default passwords on device web pages (Suricata) |
+| Command and Control | T1071.004 DNS | Very long DNS names (Suricata) |
 | Impact | T1489 Service Stop | Industrial software service or process stopped |
 | Impact | T1490 Inhibit System Recovery | Backups or recovery options destroyed |
 | Impact | T1498, T1498.001, T1498.002 Network Denial of Service | MAC flooding; ICMP, UDP and fragment floods; reflection and amplification (Suricata) |
@@ -80,7 +82,7 @@ ATT&CK 20 split Defense Evasion into Stealth and Defense Impairment, and moved "
 
 ## MITRE ATT&CK for ICS coverage
 
-Tagged in the rule files: 43 of the 104 ICS techniques and sub-techniques (ATT&CK for ICS 20.1); the main ones are below, the full list in [docs/attack/README.md](../attack/README.md#ics-coverage-by-tactic), and the open ones, with the reasons and the ICS mitigations each rule backs up, in [ICS-COVERAGE.md](../ICS-COVERAGE.md). In version 20 MITRE replaced T0839 Module Firmware with T1693.002 and T0855 Unauthorized Command Message with T1692.001; the rules use the new IDs.
+Tagged in the rule files: 52 of the 104 ICS techniques and sub-techniques (ATT&CK for ICS 20.1); the main ones are below, the full list in [docs/attack/README.md](../attack/README.md#ics-coverage-by-tactic), and the open ones, with the reasons and the ICS mitigations each rule backs up, in [ICS-COVERAGE.md](../ICS-COVERAGE.md). In version 20 MITRE replaced T0839 Module Firmware with T1693.002 and T0855 Unauthorized Command Message with T1692.001; the rules use the new IDs.
 
 | Technique | Rules |
 | --- | --- |
@@ -95,9 +97,12 @@ Tagged in the rule files: 43 of the 104 ICS techniques and sub-techniques (ATT&C
 | T1691.002 Block Operational Technology Message: Reporting Message | DNP3 unsolicited reporting disabled |
 | T1692.001 Unauthorized Message: Command Message, T0848 Rogue Master | Modbus write from outside; Modbus broadcast write; DNP3 controls, CIP tag writes and attribute sets, S7 writes and IEC 104 commands from outside |
 | T0806 Brute Force I/O | Burst of Modbus writes from one address |
+| T0801, T0802 Monitor Process State, Automated Collection | Modbus and DNP3 reads and IEC 104 general interrogation from outside |
+| T0838, T0878, T0835 Modify Alarm Settings, Alarm Suppression, Manipulate I/O Image | BACnet alarm settings written; BACnet point taken out of service (Sigma) |
+| T0823, T1694.001, T1693.001, T0869.001 | VNC screen served to outside; default device password; TFTP write to a device; very long DNS names |
 | T0861 Point & Tag Identification, T0868 Detect Operating Mode | CIP controller tag list read; S7 CPU identity or operating mode read (Sigma) |
 | T0846.001, T0846.002 Port Scan, Broadcast Discovery | Industrial port sweep; EtherNet/IP List Identity over UDP; fast port scan; ARP sweep (Sigma) |
-| T0822 External Remote Services | Remote access tool started on a plant host (Sigma) |
+| T0822 External Remote Services | Remote access tool started on a plant host (Sigma); remote access ports reached from outside |
 | T0847 Replication Through Removable Media | USB storage connected (Sigma) |
 | T0863, T0865 User Execution, Spearphishing Attachment | AppLocker, WDAC and Defender blocks; Office starting a script (Sigma) |
 | T0873, T0874 Project File Infection, Hooking | Engineering project file written by an unexpected program; S7 communication library replaced (Sigma) |
@@ -126,7 +131,7 @@ Ten industrial protocols are decoded by Suricata or Zeek; about fifteen more are
 | EtherNet/IP, CIP | Rockwell / Allen-Bradley, Omron | Decoded | Decoded | Reset, stop, network settings changed, writes from outside, tag list reads, List Identity |
 | S7comm, S7comm-plus | Siemens | Fixed bytes | Decoded | PLC stop, start, block delete, writes from outside; program download and upload; CPU identity and mode reads |
 | IEC 60870-5-104 | ABB, Siemens, Schneider | Fixed bytes | No | Reset process command; commands from outside |
-| BACnet/IP | Honeywell, Johnson Controls, Siemens | No | Decoded | Device restarted or silenced; objects and files changed |
+| BACnet/IP | Honeywell, Johnson Controls, Siemens | No | Decoded | Device restarted or silenced; objects and files changed; alarm settings changed; points out of service |
 | PROFINET, OPC UA, EtherCAT, BSAP | Siemens, cross-vendor, Beckhoff, Emerson | No | Decoded | Recorded; no rules yet |
 | IEC 61850 MMS, ICCP | Substations | No | Connection only | Boundary rule |
 | Honeywell Experion (TCP 55553, 55555) | Honeywell C200, C300, ACE | Port | Port | Six advisory-based rules |
