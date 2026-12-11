@@ -1,0 +1,42 @@
+title: TechDetechtives - BACnet Alarm or Event Settings Changed
+id: d92345e6-15dd-579d-807e-d38163d74c9e
+status: experimental
+description: >
+  Detects a BACnet WriteProperty to the properties that decide whether a
+  point raises an alarm and who hears it: limits, deadband, alarm values, time
+  delay, event enable, event detection, notification class and recipient list.
+  An attacker who widens a limit or switches off event reporting first can
+  then drive the process out of range without the operators being told.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.inhibit-response-function
+  - attack.t0838
+  - attack.t0878
+logsource:
+  product: zeek
+  service: bacnet
+  definition: 'Requirements: the platform sensor must see the BACnet/IP traffic (UDP 47808). The BACnet analyzer writes bacnet_property.log.'
+detection:
+  selection:
+    event.dataset: 'zeek.bacnet_property'
+    bacnet.pdu.service: 'write-property'
+    bacnet.property:
+      - 'high-limit'
+      - 'low-limit'
+      - 'limit-enable'
+      - 'deadband'
+      - 'alarm-value'
+      - 'alarm-values'
+      - 'time-delay'
+      - 'event-enable'
+      - 'event-detection-enable'
+      - 'event-algorithm-inhibit'
+      - 'notify-type'
+      - 'notification-class'
+      - 'recipient-list'
+  condition: selection
+falsepositives:
+  - Commissioning and planned changes of alarm limits by the building management team
+level: medium

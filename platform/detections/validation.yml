@@ -672,6 +672,267 @@ checks:
         expect: alert
         confirmed: "no"
 
+  - rule: sigma/techdetechtives_ot_bacnet_alarm_settings_changed.yml
+    title: TechDetechtives - BACnet Alarm or Event Settings Changed
+    technique: T0838
+    platform: ot
+    needs: the platform sensor seeing the traffic of an OT lab (simulators are enough)
+    tests:
+      - kind: manual
+        name: High limit written on a BACnet simulator
+        plain: 'bacwp <device instance> 0 1 45 16 -1 4 100.0'
+        expect: alert
+        confirmed: "no"
+        note: >
+          bacwp is the WriteProperty tool of the bacnet-stack project. This writes
+          100.0 to the high-limit (property 45) of analog-input 1. Use a simulator
+          or a test controller only.
+
+  - rule: sigma/techdetechtives_ot_bacnet_point_out_of_service.yml
+    title: TechDetechtives - BACnet Point Taken Out of Service
+    technique: T0835
+    platform: ot
+    needs: the platform sensor seeing the traffic of an OT lab (simulators are enough)
+    tests:
+      - kind: manual
+        name: Point taken out of service on a BACnet simulator
+        plain: 'bacwp <device instance> 0 1 81 16 -1 1 1'
+        expect: alert
+        confirmed: "no"
+        note: Sets out-of-service (property 81) of analog-input 1 to true. Set it back with the same command ending in 0.
+
+  # ATT&CK for ICS: host rules for plant Windows and Linux machines (operator
+  # stations, engineering workstations, historians), written against the ICS
+  # mitigations they back up. See docs/ICS-COVERAGE.md.
+  - rule: sigma/techdetechtives_ot_s7_identification_or_mode_read.yml
+    title: TechDetechtives - Siemens S7 CPU Identification or Operating Mode Read
+    technique: T0888
+    platform: ot
+    needs: the platform sensor seeing the traffic of an OT lab (simulators are enough)
+    tests:
+      - kind: manual
+        name: nmap s7-info against an S7 simulator
+        plain: 'nmap -p 102 --script s7-info <simulator IP>'
+        expect: alert
+        confirmed: "no"
+        note: The script reads SZL 0x0011 and 0x001C. snap7's get_cpu_state() reads SZL 0x0424 and raises the rule as well.
+
+  - rule: sigma/techdetechtives_ot_remote_access_tool_started.yml
+    title: TechDetechtives - Remote Access Tool Started (Plant Network Access From Outside)
+    technique: T1219
+    platform: windows
+    needs: process start events from the endpoint (Elastic Defend or Sysmon)
+    tests:
+      - kind: atomic
+        technique: T1219
+        guid: 6b8b7391-5c0a-4f8c-baee-78d8ce0ce330
+        name: AnyDesk Files Detected Test on Windows
+        run: 'Invoke-AtomicTest T1219 -TestGuids 6b8b7391-5c0a-4f8c-baee-78d8ce0ce330'
+        expect: alert
+        confirmed: "no"
+        note: Runs the downloaded AnyDesk.exe; run Invoke-AtomicTest with -GetPrereqs first. Uninstall AnyDesk from the lab endpoint afterwards.
+      - kind: atomic
+        technique: T1219
+        guid: 8ca3b96d-8983-4a7f-b125-fc98cc0a2aa0
+        name: TeamViewer Files Detected Test on Windows
+        run: 'Invoke-AtomicTest T1219 -TestGuids 8ca3b96d-8983-4a7f-b125-fc98cc0a2aa0'
+        expect: alert
+        confirmed: "no"
+        note: Installs TeamViewer silently and starts it; the clean-up uninstalls it.
+
+  - rule: sigma/techdetechtives_ot_ics_scanner_or_plc_library_windows.yml
+    title: TechDetechtives - Industrial Protocol Scanner or PLC Library Run on Windows
+    technique: T0846
+    platform: windows
+    needs: process start events with command lines (Elastic Defend or Sysmon)
+    tests:
+      - kind: manual
+        name: nmap Modbus discovery script
+        plain: 'nmap -p 502 --script modbus-discover <simulator IP>'
+        expect: alert
+        confirmed: "no"
+        note: Needs nmap on the lab endpoint. The same command also raises Suricata rules 1900103 and 1900104 on the sensor.
+
+  - rule: sigma/techdetechtives_ot_ics_scanner_or_plc_library_linux.yml
+    title: TechDetechtives - Industrial Protocol Scanner or PLC Library Run on Linux
+    technique: T0846
+    platform: linux
+    needs: process start events with command lines (Elastic Defend or auditd)
+    tests:
+      - kind: manual
+        name: nmap S7 identification script
+        plain: 'nmap -p 102 --script s7-info <simulator IP>'
+        expect: alert
+        confirmed: "no"
+
+  - rule: sigma/techdetechtives_ot_applocker_blocked.yml
+    title: TechDetechtives - AppLocker Blocked a Program, Script or Installer
+    technique: T0863
+    platform: windows
+    needs: AppLocker in enforce mode and its event channels collected
+    tests:
+      - kind: manual
+        name: Program outside the allowlist
+        plain: 'copy C:\Windows\System32\calc.exe %TEMP%\td-calc.exe && %TEMP%\td-calc.exe'
+        expect: alert
+        confirmed: "no"
+        note: Blocked under AppLocker's default rules, which allow only the Windows and Program Files folders to normal users. Run it as a standard user.
+
+  - rule: sigma/techdetechtives_ot_wdac_blocked.yml
+    title: TechDetechtives - Windows Defender Application Control Blocked a File
+    technique: T0863
+    platform: windows
+    needs: a WDAC policy in enforce mode and the CodeIntegrity Operational channel collected
+    tests:
+      - kind: manual
+        name: Unsigned program outside the policy
+        plain: 'Run any small unsigned program that the policy does not allow'
+        expect: alert
+        confirmed: "no"
+
+  - rule: sigma/techdetechtives_ot_defender_detection_or_asr_block.yml
+    title: TechDetechtives - Microsoft Defender Detected Malware or Blocked an Attack Surface Reduction Action
+    technique: T0863
+    platform: windows
+    needs: the Defender Operational channel collected
+    tests:
+      - kind: manual
+        name: EICAR test file
+        plain: 'Save the EICAR anti-malware test string (eicar.org) to a file in %TEMP%'
+        expect: alert
+        confirmed: "no"
+        note: A harmless industry test file that every antivirus reports as malware (event 1116).
+
+  - rule: sigma/techdetechtives_ot_removable_storage_connected.yml
+    title: TechDetechtives - Removable Storage Connected to a Windows Host
+    technique: T0847
+    platform: windows
+    needs: Audit PNP Activity switched on and the Security channel collected
+    tests:
+      - kind: manual
+        name: USB stick plugged in
+        plain: 'auditpol /set /subcategory:"Plug and Play Events" /success:enable    then plug in a USB stick'
+        expect: alert
+        confirmed: "no"
+        note: Windows writes 6416 the first time it sees a device; a stick used on that machine before may need a different one.
+
+  - rule: sigma/techdetechtives_ot_engineering_project_file_written.yml
+    title: TechDetechtives - Engineering Project File Written by an Unexpected Program
+    technique: T0873
+    platform: windows
+    needs: file creation events (Sysmon event 11 or Elastic Defend)
+    tests:
+      - kind: manual
+        name: Project file written from PowerShell
+        plain: 'powershell -Command "Set-Content $env:TEMP\td-test.ap17 x; Remove-Item $env:TEMP\td-test.ap17"'
+        expect: alert
+        confirmed: "no"
+        note: An empty file with a TIA Portal V17 project extension, written by PowerShell. Sysmon's default configurations do not log every file creation; add the project extensions to its FileCreate rules.
+
+  - rule: sigma/techdetechtives_ot_s7_communication_library_replaced.yml
+    title: TechDetechtives - Siemens S7 Communication Library Replaced or Renamed
+    technique: T0874
+    platform: windows
+    needs: file creation events (Sysmon event 11 or Elastic Defend)
+    tests:
+      - kind: manual
+        name: File with the name Stuxnet gave the real library
+        plain: 'powershell -Command "Set-Content $env:TEMP\s7otbxsx.dll x; Remove-Item $env:TEMP\s7otbxsx.dll"'
+        expect: alert
+        confirmed: "no"
+        note: An empty file; nothing is loaded. Add the two library names to Sysmon's FileCreate rules if the configuration filters them out.
+
+  - rule: sigma/techdetechtives_ot_unsigned_driver_loaded.yml
+    title: TechDetechtives - Unsigned Driver Loaded
+    technique: T0851
+    platform: windows
+    needs: driver load events (Sysmon event 6)
+    tests:
+      - kind: manual
+        name: Test-signed driver on a lab machine in test-signing mode
+        plain: 'bcdedit /set testsigning on (reboot), then load any test-signed sample driver from the Windows Driver Kit samples'
+        expect: alert
+        confirmed: "no"
+        note: Only on a disposable lab machine; switch test signing off afterwards.
+
+  - rule: sigma/techdetechtives_ot_windows_log_cleared_event.yml
+    title: TechDetechtives - Windows Security or System Log Cleared (Event)
+    technique: T1685.005
+    platform: windows
+    needs: the Security and System channels collected from the endpoint
+    tests:
+      - kind: atomic
+        technique: T1685.005
+        guid: e6abb60e-26b8-41da-8aae-0c35174b0967
+        name: Clear Logs
+        run: 'Invoke-AtomicTest T1685.005 -TestGuids e6abb60e-26b8-41da-8aae-0c35174b0967'
+        expect: alert
+        confirmed: "no"
+        note: >
+          Destructive: empties the System log on the lab endpoint, which writes
+          event 104. The same test raises the command line rule.
+
+  - rule: sigma/techdetechtives_ot_ics_service_stopped.yml
+    title: TechDetechtives - Industrial Software Service or Process Stopped From the Command Line
+    technique: T1489
+    platform: windows
+    needs: process start events with command lines (Elastic Defend or Sysmon)
+    tests:
+      - kind: atomic
+        technique: T1489
+        guid: 21dfb440-830d-4c86-a3e5-2a491d5a8d04
+        name: Windows - Stop service using Service Controller
+        input_args:
+          service_name: KEPServerEXV6
+        run: 'Invoke-AtomicTest T1489 -TestGuids 21dfb440-830d-4c86-a3e5-2a491d5a8d04 -InputArgs @{ "service_name" = "KEPServerEXV6" }'
+        plain: 'sc.exe stop KEPServerEXV6'
+        expect: alert
+        confirmed: "no"
+        note: The test's default service is the print spooler, which this rule does not watch. On a lab machine without Kepware the command fails, but the command line is what the rule looks at.
+      - kind: atomic
+        technique: T1489
+        guid: f3191b84-c38b-400b-867e-3a217a27795f
+        name: Windows - Stop service by killing process
+        input_args:
+          process_name: RSLinx.exe
+        run: 'Invoke-AtomicTest T1489 -TestGuids f3191b84-c38b-400b-867e-3a217a27795f -InputArgs @{ "process_name" = "RSLinx.exe" }'
+        plain: 'taskkill.exe /f /im RSLinx.exe'
+        expect: alert
+        confirmed: "no"
+      - kind: atomic
+        technique: T1489
+        guid: 41274289-ec9c-4213-bea4-e43c4aa57954
+        name: Windows - Stop service using net.exe
+        run: 'Invoke-AtomicTest T1489 -TestGuids 41274289-ec9c-4213-bea4-e43c4aa57954'
+        expect: none
+        confirmed: "no"
+        note: Stops the print spooler, which is not industrial software. Records that the rule is limited to the names it lists.
+
+  - rule: sigma/techdetechtives_ot_powershell_industrial_port_connection.yml
+    title: TechDetechtives - PowerShell Opening a Connection to an Industrial Protocol Port
+    technique: T1701.001
+    platform: windows
+    needs: PowerShell Script Block Logging switched on
+    tests:
+      - kind: manual
+        name: Connection test to the Modbus port
+        plain: 'powershell -Command "Test-NetConnection -ComputerName <simulator IP> -Port 502"'
+        expect: alert
+        confirmed: "no"
+
+  - rule: sigma/techdetechtives_ot_account_password_reset.yml
+    title: TechDetechtives - Password of Another Account Reset
+    technique: T0892
+    platform: windows
+    needs: Audit User Account Management switched on and the Security channel collected
+    tests:
+      - kind: manual
+        name: Reset a lab account's password
+        plain: 'net user tdtest /add P@ssw0rd-1 && net user tdtest P@ssw0rd-2 && net user tdtest /delete'
+        expect: alert
+        confirmed: "no"
+        note: Run as an administrator on a lab endpoint. The second command resets the password of another account (4724).
+
 # Rules for other engines. No atomic test fits; these are single commands run
 # on a monitored lab host whose traffic passes the sensor.
 network_checks:
@@ -774,6 +1035,41 @@ ot_network_checks:
     expect: alert
     confirmed: "no"
     note: Program code sent to the engineering port, as a control library download would. Planned library downloads from the engineering station look the same; that is the point of the rule.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900175]
+    plain: 'nmap -sS -p 102,502,2404,20000,44818 <lab subnet>/24'
+    expect: alert
+    confirmed: "no"
+    note: A SYN scan of the industrial ports of a subnet. 1900311 may fire as well if the scan is fast.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900148]
+    plain: 'nmap -sU -p 44818 --script enip-info <simulator IP>'
+    expect: alert
+    confirmed: "no"
+    note: The script sends List Identity over UDP.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900154]
+    plain: 'From a machine outside HOME_NET: python3 -c "import snap7; c=snap7.client.Client(); c.connect(''<simulator IP>'', 0, 1); c.db_write(1, 0, bytearray(b''\x01''))"'
+    expect: alert
+    confirmed: "no"
+    note: Writes one byte to DB1 of an S7 simulator. Run it from an address outside HOME_NET, or temporarily narrow HOME_NET in the lab.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900178]
+    plain: 'curl -s -o /dev/null -u admin:admin http://<lab device or test web server IP>/'
+    expect: alert
+    confirmed: "no"
+    note: Any web server in HOME_NET will do; the rule looks at the request, not the answer.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900179]
+    plain: 'echo test > td.bin; tftp <lab machine IP> -c put td.bin'
+    expect: alert
+    confirmed: "no"
+    note: The write request alone raises the rule, whether or not a TFTP server answers.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900180]
+    plain: 'nslookup aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccc.example.org'
+    expect: alert
+    confirmed: "no"
 
 # Flood rules (platform/detections/suricata/techdetechtives-flood.rules).
 # Floods disturb networks. Aim these only at a lab machine you own, on a lab

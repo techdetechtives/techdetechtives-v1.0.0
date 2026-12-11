@@ -1,0 +1,66 @@
+title: TechDetechtives - PowerShell Opening a Connection to an Industrial Protocol Port
+id: 77809f44-e081-56e2-954d-18feb82f8238
+status: experimental
+description: >
+  Detects a PowerShell script block that opens a TCP or UDP socket, or
+  tests a connection, to an industrial protocol port (S7 102, Modbus 502,
+  IEC 104 2404, DNP3 20000, EtherNet/IP 44818, BACnet 47808). Operators do not
+  reach controllers from PowerShell; scripts that do are scanning for them or
+  sending them raw commands.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.execution
+  - attack.t1701.001
+  - attack.discovery
+  - attack.t0846
+logsource:
+  product: windows
+  category: ps_script
+  definition: 'Requirements: PowerShell Script Block Logging switched on'
+detection:
+  selection_socket:
+    ScriptBlockText|contains:
+      - 'Net.Sockets.TcpClient'
+      - 'Net.Sockets.UdpClient'
+      - 'Net.Sockets.Socket'
+      - 'Test-NetConnection'
+  selection_port:
+    ScriptBlockText|contains:
+      - ', 102)'
+      - ',102)'
+      - '-Port 102 '
+      - '-Port 102;'
+      - ', 502)'
+      - ',502)'
+      - '-Port 502 '
+      - '-Port 502;'
+      - ', 2404)'
+      - ',2404)'
+      - '-Port 2404 '
+      - '-Port 2404;'
+      - ', 20000)'
+      - ',20000)'
+      - '-Port 20000 '
+      - '-Port 20000;'
+      - ', 44818)'
+      - ',44818)'
+      - '-Port 44818 '
+      - '-Port 44818;'
+      - ', 47808)'
+      - ',47808)'
+      - '-Port 47808 '
+      - '-Port 47808;'
+  selection_port_last:
+    ScriptBlockText|endswith:
+      - '-Port 102'
+      - '-Port 502'
+      - '-Port 2404'
+      - '-Port 20000'
+      - '-Port 44818'
+      - '-Port 47808'
+  condition: selection_socket and (selection_port or selection_port_last)
+falsepositives:
+  - Integrator and test scripts on engineering stations
+level: medium

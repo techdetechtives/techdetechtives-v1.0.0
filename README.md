@@ -61,6 +61,7 @@ To try the notebooks without a platform, leave `TD_ES_HOST` empty and run `scrip
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design, data flows, security posture |
 | [docs/DETECTION-COVERAGE.md](docs/DETECTION-COVERAGE.md) | Rule sets, OT protocols decoded and not decoded, floods, layer 2 watch, what the sensor cannot see, turning on more community rules |
 | [docs/attack/README.md](docs/attack/README.md) | MITRE ATT&CK coverage per tactic and ATT&CK Navigator layers, generated from the rule tags |
+| [docs/ICS-COVERAGE.md](docs/ICS-COVERAGE.md) | MITRE ATT&CK for ICS: what is covered, the ICS mitigations each rule backs up, plant host telemetry, and why the rest is open |
 | [docs/DETECTION-VALIDATION.md](docs/DETECTION-VALIDATION.md) | Validating rules in a lab with Atomic Red Team and single commands |
 | [docs/FIELD-MAPPING.md](docs/FIELD-MAPPING.md) | HELK field names mapped to the platform's ECS names |
 | [docs/demo/README.md](docs/demo/README.md) | Feature map, ATT&CK and framework alignment, demo flow, known limitations |

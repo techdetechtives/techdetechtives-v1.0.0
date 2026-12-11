@@ -1,0 +1,29 @@
+title: TechDetechtives - Microsoft Defender Detected Malware or Blocked an Attack Surface Reduction Action
+id: 406c5d65-f1e2-5c88-8af4-cbcf145ce38d
+status: experimental
+description: >
+  Detects Microsoft Defender finding malware (event 1116) or blocking an
+  action under an attack surface reduction rule (event 1121), such as Office
+  starting a child process or a program running from a USB stick. ATT&CK for
+  ICS mitigations M0949 and M0938 (Antivirus, Execution Prevention). On a
+  plant host either deserves a look even when Defender stopped it.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.execution
+  - attack.t0863
+logsource:
+  product: windows
+  service: windefend
+  definition: 'Requirements: the Microsoft-Windows-Windows Defender/Operational channel collected; ASR rules in block mode for 1121'
+detection:
+  selection:
+    EventID:
+      - 1116
+      - 1121
+  condition: selection
+falsepositives:
+  - Test files such as EICAR
+  - Engineering tools that an ASR rule blocks; add an ASR exclusion for them
+level: medium

@@ -12,6 +12,9 @@ tags:
   - attack.t1204.002
   - attack.initial-access
   - attack.t1566.001
+  - attack.ics
+  - attack.t0865
+  - attack.t0863
 logsource:
   category: process_creation
   product: windows

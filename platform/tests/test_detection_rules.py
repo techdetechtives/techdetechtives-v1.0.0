@@ -207,6 +207,86 @@ SIGMA_CASES = {
          {"event.dataset": "zeek.s7comm", "s7.function.name": "Start Upload"}],
         [{"event.dataset": "zeek.s7comm", "s7.function.name": "Read Variable"},
          {"event.dataset": "zeek.s7comm", "s7.function.name": "Setup Communication"}]),
+    "techdetechtives_ot_s7_identification_or_mode_read.yml": (
+        [{"event.dataset": "zeek.s7comm_read_szl", "s7.method": "Request", "s7.szl_id": "0x0011"},
+         {"event.dataset": "zeek.s7comm_read_szl", "s7.method": "Request", "s7.szl_id": "0x0424"}],
+        [{"event.dataset": "zeek.s7comm_read_szl", "s7.method": "Response", "s7.szl_id": "0x0011"},
+         {"event.dataset": "zeek.s7comm_read_szl", "s7.method": "Request", "s7.szl_id": "0x00a0"},
+         {"event.dataset": "zeek.s7comm", "s7.method": "Request", "s7.szl_id": "0x001c"}]),
+    "techdetechtives_ot_remote_access_tool_started.yml": (
+        [win("C:\\AtomicRedTeam\\ExternalPayloads\\AnyDesk.exe /S", image="C:\\AtomicRedTeam\\ExternalPayloads\\AnyDesk.exe"),
+         win('"C:\\Program Files\\TeamViewer\\TeamViewer.exe"', image="C:\\Program Files\\TeamViewer\\TeamViewer.exe"),
+         win("vncviewer.exe", image="C:\\Program Files\\uvnc bvba\\UltraVnc\\vncviewer.exe"),
+         win("rustdesk-1.2.3-1-x86_64.exe /S", image="C:\\Users\\a\\Downloads\\rustdesk-1.2.3-1-x86_64.exe")],
+        [win("mstsc.exe /v:jump01", image="C:\\Windows\\System32\\mstsc.exe"),
+         win("notepad.exe C:\\notes\\teamviewer-ids.txt", image="C:\\Windows\\System32\\notepad.exe")]),
+    "techdetechtives_ot_ics_scanner_or_plc_library_windows.yml": (
+        [win("nmap.exe -p 502 --script modbus-discover 10.10.30.0/24", image="C:\\Program Files (x86)\\Nmap\\nmap.exe"),
+         win("python.exe -c \"import snap7; c=snap7.client.Client(); c.connect('10.10.30.5',0,1)\"", image="C:\\Python312\\python.exe")],
+        [win("nmap.exe -sV 10.10.30.5", image="C:\\Program Files (x86)\\Nmap\\nmap.exe"),
+         win("python.exe C:\\tools\\report.py", image="C:\\Python312\\python.exe")]),
+    "techdetechtives_ot_ics_scanner_or_plc_library_linux.yml": (
+        [linux("nmap -p 102 --script s7-info 10.10.30.5", image="/usr/bin/nmap"),
+         linux("python3 -c from pymodbus.client import ModbusTcpClient; ModbusTcpClient('10.10.30.6').write_coil(1, True)", image="/usr/bin/python3"),
+         linux("python3 plcscan.py 10.10.30.0/24", image="/usr/bin/python3")],
+        [linux("nmap -p 22 10.10.30.5", image="/usr/bin/nmap"), linux("python3 -m http.server", image="/usr/bin/python3")]),
+    "techdetechtives_ot_applocker_blocked.yml": (
+        [{"EventID": 8004}, {"EventID": 8007}],
+        [{"EventID": 8002}, {"EventID": 8005}]),
+    "techdetechtives_ot_wdac_blocked.yml": (
+        [{"EventID": 3077}],
+        [{"EventID": 3076}, {"EventID": 3089}]),
+    "techdetechtives_ot_defender_detection_or_asr_block.yml": (
+        [{"EventID": 1116}, {"EventID": 1121}],
+        [{"EventID": 1122}, {"EventID": 1117}]),
+    "techdetechtives_ot_removable_storage_connected.yml": (
+        [{"EventID": 6416, "ClassName": "DiskDrive", "DeviceDescription": "USB Mass Storage"},
+         {"EventID": 6416, "ClassName": "WPD"}],
+        [{"EventID": 6416, "ClassName": "Keyboard"}, {"EventID": 6416, "ClassName": "Mouse"},
+         {"EventID": 4663, "ClassName": "DiskDrive"}]),
+    "techdetechtives_ot_engineering_project_file_written.yml": (
+        [{"TargetFilename": "D:\\Projects\\Line3\\Line3.ap17", "Image": "C:\\Users\\a\\AppData\\Local\\Temp\\upd.exe"},
+         {"TargetFilename": "C:\\RSLogix 5000\\Projects\\Mixer.ACD", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}],
+        [{"TargetFilename": "D:\\Projects\\Line3\\Line3.ap17", "Image": "C:\\Program Files\\Siemens\\Automation\\Portal V17\\Bin\\Siemens.Automation.Portal.exe"},
+         {"TargetFilename": "C:\\RSLogix 5000\\Projects\\Mixer.ACD", "Image": "C:\\Windows\\explorer.exe"},
+         {"TargetFilename": "C:\\Users\\a\\report.docx", "Image": "C:\\Users\\a\\AppData\\Local\\Temp\\upd.exe"}]),
+    "techdetechtives_ot_s7_communication_library_replaced.yml": (
+        [{"TargetFilename": "C:\\Windows\\System32\\s7otbxsx.dll", "Image": "C:\\Windows\\System32\\svchost.exe"},
+         {"TargetFilename": "C:\\Windows\\SysWOW64\\s7otbxdx.dll", "Image": "C:\\Users\\a\\AppData\\Local\\Temp\\x.exe"}],
+        [{"TargetFilename": "C:\\Windows\\SysWOW64\\s7otbxdx.dll", "Image": "C:\\Windows\\System32\\msiexec.exe"},
+         {"TargetFilename": "C:\\Windows\\SysWOW64\\s7otbxdx.dll", "Image": "C:\\Program Files (x86)\\Siemens\\Step7\\S7BIN\\setup.exe"},
+         {"TargetFilename": "C:\\Windows\\SysWOW64\\s7otbx.dll", "Image": "C:\\Users\\a\\AppData\\Local\\Temp\\x.exe"}]),
+    "techdetechtives_ot_unsigned_driver_loaded.yml": (
+        [{"ImageLoaded": "C:\\Windows\\System32\\drivers\\x.sys", "Signed": "false"}],
+        [{"ImageLoaded": "C:\\Windows\\System32\\drivers\\tcpip.sys", "Signed": "true"}]),
+    "techdetechtives_ot_windows_log_cleared_event.yml": (
+        [{"Channel": "Security", "EventID": 1102}, {"Channel": "System", "EventID": 104}],
+        [{"Channel": "Application", "EventID": 104}, {"Channel": "Security", "EventID": 4624},
+         {"Channel": "System", "EventID": 1102}]),
+    "techdetechtives_ot_ics_service_stopped.yml": (
+        [win("sc.exe stop KEPServerEXV6"), win("net.exe stop KEPServerEXV6"), win("taskkill.exe /f /im RSLinx.exe"),
+         win("powershell.exe -Command Stop-Service -Name PIArchss")],
+        [win("sc.exe stop spooler"), win("sc.exe query KEPServerEXV6"), win("net.exe start KEPServerEXV6"),
+         win("taskkill.exe /f /im notepad.exe")]),
+    "techdetechtives_ot_powershell_industrial_port_connection.yml": (
+        [{"ScriptBlockText": "$c = New-Object System.Net.Sockets.TcpClient('10.10.30.5', 502); $s = $c.GetStream()"},
+         {"ScriptBlockText": "Test-NetConnection -ComputerName 10.10.30.7 -Port 44818"},
+         {"ScriptBlockText": "10.10.30.1..20 | % { Test-NetConnection -ComputerName 10.10.30.$_ -Port 102 }"}],
+        [{"ScriptBlockText": "$c = New-Object System.Net.Sockets.TcpClient('10.10.30.5', 443)"},
+         {"ScriptBlockText": "Write-Host 'Modbus uses port 502'"},
+         {"ScriptBlockText": "Test-NetConnection -ComputerName web01 -Port 1025"}]),
+    "techdetechtives_ot_account_password_reset.yml": (
+        [{"EventID": 4724, "TargetUserName": "operator1"}],
+        [{"EventID": 4723, "TargetUserName": "operator1"}, {"EventID": 4720}]),
+    "techdetechtives_ot_bacnet_alarm_settings_changed.yml": (
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "high-limit"},
+         {"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "event-enable"}],
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "read-property", "bacnet.property": "high-limit"},
+         {"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "present-value"}]),
+    "techdetechtives_ot_bacnet_point_out_of_service.yml": (
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "out-of-service"}],
+        [{"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "read-property", "bacnet.property": "out-of-service"},
+         {"event.dataset": "zeek.bacnet_property", "bacnet.pdu.service": "write-property", "bacnet.property": "present-value"}]),
     "techdetechtives_l2_address_claimed_by_two_cards.yml": (
         [notice("TechDetechtives::Address_Claimed_By_Two_Cards")],
         [notice("TechDetechtives::Address_Taken_Over"), notice("SSL::Invalid_Server_Cert"),
@@ -368,7 +448,7 @@ class SuricataRules(unittest.TestCase):
 def _payload_matches(options, payload):
     """Evaluate the byte-position options these rules use against one request:
     content with offset/depth, content after the previous match (distance, within),
-    and a one-byte byte_test with a negated bit mask."""
+    and a one-byte byte_test with a negated bit mask or a greater/less comparison."""
     cursor, pending = 0, None
     steps = re.findall(r'(content):"([^"]*)"|(offset|depth|distance|within):(\d+)|(byte_test):([^;]+)', options)
     parsed = []
@@ -383,9 +463,12 @@ def _payload_matches(options, payload):
     for step in parsed:
         if "test" in step:
             size, operator, value, offset = step["test"][:4]
-            if (size, operator) != ("1", "!&"):
+            if size != "1" or operator not in ("!&", ">", "<"):
                 raise AssertionError("byte_test form not handled by this test")
-            if int(offset) >= len(payload) or payload[int(offset)] & int(value):
+            if int(offset) >= len(payload):
+                return False
+            byte = payload[int(offset)]
+            if {"!&": byte & int(value), ">": byte <= int(value), "<": byte >= int(value)}[operator]:
                 return False
             continue
         data = step["data"]
@@ -415,6 +498,10 @@ class SuricataBytePositions(unittest.TestCase):
     IEC_RESET = bytes.fromhex("680e" "00000000" "69" "01" "0600" "0100" "000000" "01")
     IEC_INTERROGATION = bytes.fromhex("680e" "00000000" "64" "01" "0600" "0100" "000000" "14")
     IEC_SUPERVISORY = bytes.fromhex("6804" "01006900")       # S-format frame: not a command, whatever its bytes
+    S7_WRITE = bytes.fromhex("0300002402f080" "32010000" "0500" "000e" "0005" "05" "01120a10020001000184000000" "0004000801")
+    IEC_SINGLE_COMMAND = bytes.fromhex("680e" "00000000" "2d" "01" "0600" "0100" "010000" "01")        # C_SC_NA_1 (45)
+    IEC_SETPOINT_TIME = bytes.fromhex("6814" "00000000" "3f" "01" "0600" "0100" "020000" "0000a040" "00" "00000000000000")  # C_SE_NC_1 with time (63)
+    IEC_MEASURED = bytes.fromhex("6812" "00000000" "0d" "01" "0300" "0100" "030000" "0000a040" "00")   # M_ME_NC_1 (13), a report
 
     def options(self, sid):
         for _, _, line in SuricataRules.RULES:
@@ -430,6 +517,19 @@ class SuricataBytePositions(unittest.TestCase):
             self.assertTrue(_payload_matches(self.options(sid), positive), sid)
             for payload in negatives:
                 self.assertFalse(_payload_matches(self.options(sid), payload), sid)
+
+    def test_s7_write_from_outside(self):
+        options = self.options(1900154)
+        self.assertTrue(_payload_matches(options, self.S7_WRITE))
+        for payload in (self.S7_READ, self.S7_SETUP, self.S7_STOP, self.S7_START):
+            self.assertFalse(_payload_matches(options, payload))
+
+    def test_iec104_control_command_from_outside(self):
+        options = self.options(1900162)
+        self.assertTrue(_payload_matches(options, self.IEC_SINGLE_COMMAND))
+        self.assertTrue(_payload_matches(options, self.IEC_SETPOINT_TIME))
+        for payload in (self.IEC_MEASURED, self.IEC_INTERROGATION, self.IEC_RESET, self.IEC_SUPERVISORY):
+            self.assertFalse(_payload_matches(options, payload))
 
     def test_iec104_reset_process(self):
         options = self.options(1900161)

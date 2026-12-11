@@ -17,6 +17,8 @@ tags:
   - attack.t1059.004
   - attack.command-and-control
   - attack.t1105
+  - attack.ics
+  - attack.t1701.003
 logsource:
   category: process_creation
   product: linux
