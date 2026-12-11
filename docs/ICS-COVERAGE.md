@@ -8,14 +8,15 @@ A technique counted as covered means at least one rule looks for it, not that ev
 
 | | Before this change | Now |
 | --- | --- | --- |
-| ICS techniques and sub-techniques with a rule | 22 of 104 | 43 of 104 |
+| ICS techniques and sub-techniques with a rule | 22 of 104 | 52 of 104 |
 | Tactics with no rule at all | 1 of 12 (Privilege Escalation) | 0 of 12 |
-| Rules that carry an ICS technique | 41 Suricata, 3 Sigma, 3 YARA | 54 Suricata, 32 Sigma, 3 YARA |
+| Rules that carry an ICS technique | 41 Suricata, 3 Sigma, 3 YARA | 62 Suricata, 34 Sigma, 3 YARA |
 
 Where the added coverage comes from:
 
 - **Network (Suricata, 12 new rules):** control commands from outside the monitored network for DNP3, CIP, S7 and IEC 104 (Rogue Master and Unauthorized Command Message, as rule 1900111 already did for Modbus); a burst of Modbus writes (Brute Force I/O); the controller tag list being read (Point & Tag Identification); EtherNet/IP device discovery over UDP and a sweep of industrial ports (Broadcast Discovery, Port Scan); MQTT to an outside broker (Publish/Subscribe Protocols). The fast port scan rule 1900311 now also carries Port Scan.
-- **Network (Sigma on Zeek, 1 rule):** an S7 CPU asked for its identity or operating mode (Detect Operating Mode).
+- **Network, more from the mirror port (Suricata, 8 rules):** Modbus and DNP3 reads and IEC 104 general interrogation from outside (Monitor Process State, Automated Collection); remote access ports (SSH, Telnet, RDP, VNC, TeamViewer, AnyDesk) reached from outside, and a VNC screen served to outside on any port (External Remote Services, Graphical User Interface); a device web page signed in to with a well-known default password (Default Credentials); a file written to a device over TFTP (System Firmware, Lateral Tool Transfer); very long DNS names (DNS).
+- **Network (Sigma on Zeek, 3 rules):** an S7 CPU asked for its identity or operating mode (Detect Operating Mode); BACnet alarm limits, event enable or notification settings written (Modify Alarm Settings, Alarm Suppression); a BACnet point taken out of service (Manipulate I/O Image).
 - **Plant hosts (Sigma, 14 rules):** Windows and Linux telemetry from operator stations, engineering workstations and historians, written against the ICS mitigations below.
 - **Existing rules (Sigma, 14 rules):** behaviour that is the same on an engineering workstation as on an office PC now carries the ICS technique beside the Enterprise one: encoded PowerShell and shells (Command and Scripting Interpreter), Office starting a script (Spearphishing Attachment, User Execution), log clearing (Indicator Removal on Host), mshta and regsvr32 (System Binary Proxy Execution), ARP poisoning (Adversary-in-the-Middle), MAC flooding (Network Sniffing) and ARP sweeps (Broadcast Discovery).
 
@@ -49,19 +50,19 @@ Mitigations are preventive; a rule cannot prove one is in place. What a rule can
 
 | Mitigation | Techniques with a rule | Rules that report it missing or bypassed |
 | --- | --- | --- |
-| M0930 Network Segmentation | 20 of 39 | OT boundary rules 1900171 to 1900174; control commands from outside (1900111, 1900133 to 1900135, 1900145, 1900146, 1900154, 1900162); Experion engineering port from outside (1900181) |
-| M0937 Filter Network Traffic, M0807 Network Allowlists | 11 of 22, 13 of 32 | As above, plus the industrial port sweep (1900175) and the network inventory's "new conversation with a controller" |
-| M0800 Authorization Enforcement, M0801 Access Management, M0804 Human User Authentication, M0813 Software Process and Device Authentication | 8 to 12 of 16 to 22 | Operations that should need authorisation: program download and upload, stop and start, restarts, firmware, tag list reads, operating mode reads, rogue master rules |
-| M0802 Communication Authenticity | 10 of 21 | Rogue master rules; layer 2 rules (ARP poisoning, address takeover) |
-| M0814 Static Network Configuration | 7 of 11 | Layer 2 rules (new cards, software-set addresses, ARP sweeps); EtherNet/IP and S7 discovery rules |
+| M0930 Network Segmentation | 24 of 39 | OT boundary rules 1900171 to 1900174, 1900176, 1900177, 1900180; reads from outside (1900113, 1900136, 1900163); control commands from outside (1900111, 1900133 to 1900135, 1900145, 1900146, 1900154, 1900162); Experion engineering port from outside (1900181) |
+| M0937 Filter Network Traffic, M0807 Network Allowlists | 13 of 22, 17 of 32 | As above, plus the industrial port sweep (1900175) and the network inventory's "new conversation with a controller" |
+| M0800 Authorization Enforcement, M0801 Access Management, M0804 Human User Authentication, M0813 Software Process and Device Authentication | 10 to 14 of 16 to 22 | Operations that should need authorisation: program download and upload, stop and start, restarts, firmware and TFTP writes, tag list reads, operating mode reads, BACnet alarm and out-of-service writes, rogue master rules |
+| M0802 Communication Authenticity | 11 of 21 | Rogue master rules; layer 2 rules (ARP poisoning, address takeover) |
+| M0814 Static Network Configuration | 8 of 11 | Layer 2 rules (new cards, software-set addresses, ARP sweeps); EtherNet/IP and S7 discovery rules |
 | M0938 Execution Prevention | 5 of 12 | AppLocker, WDAC and Defender ASR blocks; encoded PowerShell; mshta and regsvr32; shells started by web servers |
-| M0945 Code Signing, M0944 Restrict Library Loading, M0946 Boot Integrity | 8 of 16, 1 of 1, 1 of 3 | Unsigned driver; S7 library replaced; project file written by an unexpected program; WDAC blocks; Modbus firmware function 125 |
-| M0947 Audit | 9 of 20 | Logs cleared (event and command line); project files written; program downloads |
+| M0945 Code Signing, M0944 Restrict Library Loading, M0946 Boot Integrity | 9 of 16, 1 of 1, 2 of 3 | Unsigned driver; S7 library replaced; project file written by an unexpected program; WDAC blocks; Modbus firmware function 125; TFTP writes to devices |
+| M0947 Audit | 10 of 20 | Logs cleared (event and command line); project files written; program downloads |
 | M0934 Limit Hardware Installation, M0942 Disable or Remove Feature or Program | 1 of 1, 6 of 10 | Removable storage connected; remote access tools started |
-| M0935 Limit Access to Resource Over Network, M0918 User Account Management, M0927 Password Policies, M0932 Multi-factor Authentication | 1 of 1, 3 of 6, 3 of 5, 2 of 3 | Remote access tools; Experion engineering connections; password of another account reset |
+| M0935 Limit Access to Resource Over Network, M0918 User Account Management, M0927 Password Policies, M0932 Multi-factor Authentication | 1 of 1, 4 of 6, 4 of 5, 2 of 3 | Remote access tools and remote access ports from outside; default passwords on device web pages; Experion engineering connections; password of another account reset |
 | M0922 Restrict File and Directory Permissions, M0926 Privileged Account Management | 5 of 9, 4 of 7 | Industrial service stopped; logs cleared; project files written |
 | M0949 Antivirus/Antimalware, M0917 User Training, M0921 Restrict Web-Based Content | 2 of 4, 2 of 4, 2 of 5 | Defender detections; Office starting a script |
-| M0931 Network Intrusion Prevention | 7 of 10 | The platform detects and does not block (it listens on a mirror port). Every rule here is what an inline IPS would act on |
+| M0931 Network Intrusion Prevention | 8 of 10 | The platform detects and does not block (it listens on a mirror port). Every rule here is what an inline IPS would act on |
 
 Mitigations that are physical, organisational or design choices, where a log shows nothing until something else has gone wrong, are not listed: M0805 Mechanical Protection Layers, M0806 Minimize Wireless Signal Propagation, M0810 Out-of-Band Communications Channel, M0811 Redundancy of Service, M0812 Safety Instrumented Systems, M0815 Watchdog Timers, M0816 Mitigation Limited or Not Effective, M0817 Supply Chain Management, M0913 Application Developer Guidance, M0919 Threat Intelligence Program, M0953 Data Backup and the encryption and confidentiality mitigations (M0803, M0808, M0809, M0941). Vulnerability scanning (M0916) and updates (M0951) are served by Greenbone and the network inventory's advisory matching, not by rules.
 
@@ -73,18 +74,18 @@ The generated list of every technique without a rule is in [attack/README.md](at
 | --- | --- | --- |
 | Outcomes, not actions. Impact techniques describe what happened to the process, not something a sensor sees being done | T0813, T0815, T0826, T0827, T0828, T0829, T0831, T0832, T0837, T0879, T0882 | The actions that lead to them (stop, program download, writes from outside, Denial of Service rules) |
 | Radio and serial links. The sensor sees Ethernet only | T0860 Wireless Compromise, T0887 Wireless Sniffing, T1695.001 Serial COM, T1695.003 Wi-Fi | None. A serial or wireless gateway's Ethernet side is visible |
-| Needs a baseline of the process or of normal conversations, not a fixed rule | T0801 Monitor Process State, T0802 Automated Collection, T0877 I/O Image, T0835 Manipulate I/O Image, T0838 Modify Alarm Settings, T0878 Alarm Suppression, T1692.002 Reporting Message, T1691.001 Command Message, T1695.002 Ethernet, T0859 Valid Accounts | The network inventory reports a station that starts sending control commands and new conversations with a controller; process-value baselines are not built |
-| Controller internals that the open decoders do not expose (firmware update mode, which kind of program download, controller passwords) | T0800, T1693.001, T0889, T0843.001, T0843.002, T0843.003, T0895, T1694.001, T1694.002 | Program Download (T0843) and Module Firmware (T1693.002) rules see the operation, not its kind |
-| IT techniques the community rule sets and the rule factory cover, without a TechDetechtives rule tagged for ICS | T0817, T0819, T0862, T0864, T0849, T0834, T0871, T0823, T0890, T0820, T0884, T0885, T0869.001, T0811, T0852, T0893, T0840, T1701.004 to T1701.006 | Emerging Threats Open and the platform's Sigma rules; the rule factory's exploit rules (Enterprise T1190); YARA rules for VBS and JavaScript droppers (tagged Enterprise, as YARA rules name one domain) |
+| Needs a baseline of the process or of normal conversations, not a fixed rule | T0877 I/O Image, T1692.002 Reporting Message, T1691.001 Command Message, T1695.002 Ethernet, T0859 Valid Accounts (reads from outside, alarm settings and out-of-service writes are covered; the same done from inside by an unusual station is not) | The network inventory reports a station that starts sending control commands and new conversations with a controller; process-value baselines are not built |
+| Controller internals that the open decoders do not expose (firmware update mode, which kind of program download, controller passwords) | T0800, T0889, T0843.001, T0843.002, T0843.003, T0895, T1694.002 | Program Download (T0843), Module and System Firmware (T1693.002, TFTP writes) and Default Credentials (device web pages) rules see the operation, not its kind |
+| IT techniques the community rule sets and the rule factory cover, without a TechDetechtives rule tagged for ICS | T0817, T0819, T0862, T0864, T0849, T0834, T0871, T0890, T0820, T0884, T0885, T0811, T0852, T0893, T0840, T1701.004 to T1701.006 | Emerging Threats Open and the platform's Sigma rules; the rule factory's exploit rules (Enterprise T1190); YARA rules for VBS and JavaScript droppers (tagged Enterprise, as YARA rules name one domain) |
 | Not yet written | T0846.003 Multicast Discovery (PROFINET DCP Identify, decoded by Zeek) | Candidate for a Sigma rule on the Zeek PROFINET log |
 
 Parent techniques whose sub-techniques are covered (T1691, T1692, T1693, T1694, T1695, T1701) are counted separately by MITRE and appear in the generated list.
 
 ## What was checked
 
-- Every new and changed Suricata rule loads in Suricata, and `platform/tests/test_suricata_ot_engine.py` replays generated DNP3, CIP, S7, IEC 104, Modbus, MQTT and SYN sweep conversations through the engine: each must raise its rules and the look-alikes must not. CI runs it with Suricata 7.0.11.
+- Every new and changed Suricata rule loads in Suricata, and `platform/tests/test_suricata_ot_engine.py` replays generated DNP3, CIP, S7, IEC 104, Modbus, MQTT, SSH, VNC, HTTP, TFTP, DNS and SYN sweep traffic through the engine: each must raise its rules and the look-alikes must not. CI runs it with Suricata 7.0.11.
 - Every Sigma rule is evaluated against events that must and must not match (`platform/tests/test_detection_rules.py`) and has a validation entry: Atomic Red Team tests for the remote access, service stop and log clearing rules, and a single harmless command for the others ([DETECTION-VALIDATION.md](DETECTION-VALIDATION.md)).
-- The field names of the Zeek-based rule (`s7.method`, `s7.szl_id` in `zeek.s7comm_read_szl`) are those of the platform's ingest pipeline for the CISA ICSNPP S7comm parser.
+- The field names of the Zeek-based rules (`s7.method` and `s7.szl_id` in `zeek.s7comm_read_szl`; `bacnet.pdu.service` and `bacnet.property` in `zeek.bacnet_property`) are those of the platform's ingest pipelines for the CISA ICSNPP S7comm and BACnet parsers, and the values are the ones those parsers write.
 - None of this has run against a real plant's traffic or hosts yet: validate it in a lab first.
 
 **Two existing CIP rules were fixed along the way.** Suricata's `cip_service` keyword compares the object class only for the Get and Set Attribute services, and reads at most two digits of each number (`src/detect-cipservice.c`, Suricata 7.0). So `cip_service:5,1` (rule 1900141, Identity reset) never matched, and `cip_service:16,245` (rule 1900143, TCP/IP Interface settings) meant class 24. 1900141 now matches the Reset service on any object, 1900143 matches the request path bytes, and the engine test above proves both.

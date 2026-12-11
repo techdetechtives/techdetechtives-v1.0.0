@@ -1,0 +1,27 @@
+title: TechDetechtives - BACnet Point Taken Out of Service
+id: c698324a-edc2-51d5-8a30-876bd688168a
+status: experimental
+description: >
+  Detects a BACnet WriteProperty to out-of-service. A point that is out of
+  service is cut off from its physical input or output: its value can then be
+  written freely, and what the controller and the operators see no longer
+  follows the plant (a forced value).
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.inhibit-response-function
+  - attack.t0835
+logsource:
+  product: zeek
+  service: bacnet
+  definition: 'Requirements: the platform sensor must see the BACnet/IP traffic (UDP 47808). The BACnet analyzer writes bacnet_property.log.'
+detection:
+  selection:
+    event.dataset: 'zeek.bacnet_property'
+    bacnet.pdu.service: 'write-property'
+    bacnet.property: 'out-of-service'
+  condition: selection
+falsepositives:
+  - Maintenance on a sensor or actuator, when the technician takes the point out of service on purpose
+level: medium

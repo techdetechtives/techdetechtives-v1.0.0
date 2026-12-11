@@ -672,6 +672,35 @@ checks:
         expect: alert
         confirmed: "no"
 
+  - rule: sigma/techdetechtives_ot_bacnet_alarm_settings_changed.yml
+    title: TechDetechtives - BACnet Alarm or Event Settings Changed
+    technique: T0838
+    platform: ot
+    needs: the platform sensor seeing the traffic of an OT lab (simulators are enough)
+    tests:
+      - kind: manual
+        name: High limit written on a BACnet simulator
+        plain: 'bacwp <device instance> 0 1 45 16 -1 4 100.0'
+        expect: alert
+        confirmed: "no"
+        note: >
+          bacwp is the WriteProperty tool of the bacnet-stack project. This writes
+          100.0 to the high-limit (property 45) of analog-input 1. Use a simulator
+          or a test controller only.
+
+  - rule: sigma/techdetechtives_ot_bacnet_point_out_of_service.yml
+    title: TechDetechtives - BACnet Point Taken Out of Service
+    technique: T0835
+    platform: ot
+    needs: the platform sensor seeing the traffic of an OT lab (simulators are enough)
+    tests:
+      - kind: manual
+        name: Point taken out of service on a BACnet simulator
+        plain: 'bacwp <device instance> 0 1 81 16 -1 1 1'
+        expect: alert
+        confirmed: "no"
+        note: Sets out-of-service (property 81) of analog-input 1 to true. Set it back with the same command ending in 0.
+
   # ATT&CK for ICS: host rules for plant Windows and Linux machines (operator
   # stations, engineering workstations, historians), written against the ICS
   # mitigations they back up. See docs/ICS-COVERAGE.md.
@@ -1024,6 +1053,23 @@ ot_network_checks:
     expect: alert
     confirmed: "no"
     note: Writes one byte to DB1 of an S7 simulator. Run it from an address outside HOME_NET, or temporarily narrow HOME_NET in the lab.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900178]
+    plain: 'curl -s -o /dev/null -u admin:admin http://<lab device or test web server IP>/'
+    expect: alert
+    confirmed: "no"
+    note: Any web server in HOME_NET will do; the rule looks at the request, not the answer.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900179]
+    plain: 'echo test > td.bin; tftp <lab machine IP> -c put td.bin'
+    expect: alert
+    confirmed: "no"
+    note: The write request alone raises the rule, whether or not a TFTP server answers.
+  - rule: suricata/techdetechtives-ot.rules
+    sid: [1900180]
+    plain: 'nslookup aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccc.example.org'
+    expect: alert
+    confirmed: "no"
 
 # Flood rules (platform/detections/suricata/techdetechtives-flood.rules).
 # Floods disturb networks. Aim these only at a lab machine you own, on a lab
