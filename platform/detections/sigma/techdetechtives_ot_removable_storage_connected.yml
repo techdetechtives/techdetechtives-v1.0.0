@@ -1,0 +1,30 @@
+title: TechDetechtives - Removable Storage Connected to a Windows Host
+id: 526917aa-a4d7-5b2b-b27e-c1f61d650614
+status: experimental
+description: >
+  Detects a USB disk or a phone (portable device) being recognised by
+  Windows (event 6416). Removable media is how Stuxnet and Agent.BTZ crossed
+  into isolated networks; ATT&CK for ICS mitigations M0934 and M0942 ask that
+  plant hosts limit or disable it. Use it on hosts where removable storage is
+  not expected, or to check that a media kiosk is used.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.initial-access
+  - attack.t0847
+logsource:
+  product: windows
+  service: security
+  definition: 'Requirements: Audit PNP Activity (Detailed Tracking) switched on for success'
+detection:
+  selection:
+    EventID: 6416
+    ClassName:
+      - 'DiskDrive'
+      - 'WPD'
+  condition: selection
+falsepositives:
+  - Approved transfers with scanned media
+  - Office computers, where USB sticks are routine
+level: low

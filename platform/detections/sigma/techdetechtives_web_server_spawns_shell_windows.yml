@@ -20,6 +20,9 @@ tags:
   - attack.execution
   - attack.t1059.001
   - attack.t1059.003
+  - attack.ics
+  - attack.t1701.001
+  - attack.t1701.002
 logsource:
   category: process_creation
   product: windows

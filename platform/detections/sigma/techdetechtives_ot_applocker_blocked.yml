@@ -1,0 +1,30 @@
+title: TechDetechtives - AppLocker Blocked a Program, Script or Installer
+id: c0328fbc-a010-53a2-954f-6721a6502e7c
+status: experimental
+description: >
+  Detects AppLocker stopping an executable, library, script, installer or
+  packaged app (events 8004, 8007, 8022, 8025). On a plant host with an
+  allowlist (ATT&CK for ICS mitigation M0938, Execution Prevention), a block
+  means something not on the list tried to run: often a user opening a file
+  from a USB stick or an attachment, sometimes malware.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.execution
+  - attack.t0863
+logsource:
+  product: windows
+  service: applocker
+  definition: 'Requirements: AppLocker in enforce mode, and the AppLocker event channels collected from the endpoint'
+detection:
+  selection:
+    EventID:
+      - 8004
+      - 8007
+      - 8022
+      - 8025
+  condition: selection
+falsepositives:
+  - A legitimate update or a new tool that the allowlist has not caught up with
+level: medium

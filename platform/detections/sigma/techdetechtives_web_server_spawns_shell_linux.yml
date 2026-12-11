@@ -20,6 +20,8 @@ tags:
   - attack.t1190
   - attack.execution
   - attack.t1059.004
+  - attack.ics
+  - attack.t1701.003
 logsource:
   category: process_creation
   product: linux

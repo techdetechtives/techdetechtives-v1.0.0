@@ -1,0 +1,43 @@
+title: TechDetechtives - Remote Access Tool Started (Plant Network Access From Outside)
+id: 4b955903-cd1e-5fed-85ee-383b2a1f1f3b
+status: experimental
+description: >
+  Detects remote access programs (TeamViewer, AnyDesk, RustDesk, VNC,
+  Splashtop, ScreenConnect, LogMeIn, UltraViewer, Ammyy) starting or being
+  installed. On an operator station or engineering workstation these give
+  someone outside the plant a screen and a mouse on the process, which is how
+  the 2021 Oldsmar water treatment intrusion was carried out. ATT&CK for ICS
+  mitigations M0935 and M0942 ask that such access go through a managed jump
+  host instead.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.command-and-control
+  - attack.t1219
+  - attack.ics
+  - attack.initial-access
+  - attack.t0822
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains:
+      - '\teamviewer'
+      - '\anydesk'
+      - '\rustdesk'
+      - '\vncviewer'
+      - '\winvnc'
+      - '\tvnserver'
+      - '\tvnviewer'
+      - '\strwinclt'
+      - '\srserver'
+      - '\screenconnect.'
+      - '\logmein'
+      - '\ultraviewer'
+      - '\aa_v3'
+  condition: selection
+falsepositives:
+  - Remote support that the plant has approved; list those machines once and suppress them
+  - Office computers, where these tools are common: deploy this rule to plant hosts or tune it per host group
+level: medium

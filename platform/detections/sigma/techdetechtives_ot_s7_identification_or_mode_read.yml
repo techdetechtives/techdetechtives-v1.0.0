@@ -1,0 +1,33 @@
+title: TechDetechtives - Siemens S7 CPU Identification or Operating Mode Read
+id: d137419e-eada-5ef6-9e27-901a365272d8
+status: experimental
+description: >
+  Detects a request for the S7 system status lists that name the CPU
+  (module and component identification, SZL 0x0011 and 0x001C) or report its
+  operating mode (SZL 0x0424). Scanners such as plcscan and the nmap s7-info
+  script ask for exactly these; an attacker checks the mode before changing
+  the program or stopping the CPU.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.discovery
+  - attack.t0888
+  - attack.collection
+  - attack.t0868
+logsource:
+  product: zeek
+  service: s7comm
+  definition: 'Requirements: the platform sensor must see the S7 traffic (TCP 102). The S7comm analyzer writes s7comm_read_szl.log.'
+detection:
+  selection:
+    event.dataset: 'zeek.s7comm_read_szl'
+    s7.method: 'Request'
+    s7.szl_id:
+      - '0x0011'
+      - '0x001c'
+      - '0x0424'
+  condition: selection
+falsepositives:
+  - The engineering station and some HMI or diagnostic tools when they connect to a CPU
+level: low

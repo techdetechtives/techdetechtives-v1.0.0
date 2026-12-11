@@ -1,0 +1,26 @@
+title: TechDetechtives - Windows Defender Application Control Blocked a File
+id: a9fe4107-f03e-5455-9dcb-25485af13a4a
+status: experimental
+description: >
+  Detects Windows Defender Application Control (WDAC, code integrity)
+  refusing to load a file that its policy does not allow (event 3077). On a
+  plant host this is ATT&CK for ICS mitigations M0938 and M0945 (Execution
+  Prevention, Code Signing) doing their job: something unsigned or not on the
+  list tried to run or load.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.execution
+  - attack.t0863
+logsource:
+  product: windows
+  service: codeintegrity-operational
+  definition: 'Requirements: a WDAC policy in enforce mode, and the Microsoft-Windows-CodeIntegrity/Operational channel collected'
+detection:
+  selection:
+    EventID: 3077
+  condition: selection
+falsepositives:
+  - Updates of vendor software that the policy has not been extended to
+level: medium

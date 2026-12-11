@@ -13,6 +13,8 @@ tags:
   - attack.t1059.001
   - attack.stealth
   - attack.t1140
+  - attack.ics
+  - attack.t1701.001
 logsource:
   product: windows
   category: ps_script

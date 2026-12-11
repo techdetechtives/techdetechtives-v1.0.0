@@ -12,6 +12,8 @@ tags:
   - attack.t1059.001
   - attack.stealth
   - attack.t1027
+  - attack.ics
+  - attack.t1701.001
 logsource:
   category: process_creation
   product: windows

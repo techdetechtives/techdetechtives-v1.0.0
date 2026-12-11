@@ -81,15 +81,25 @@ def check(rule: dict) -> list:
         return problems
 
     if rule["engine"] == "Sigma":
-        current = []
+        # Techniques are looked up in the domain their ID belongs to, so a rule may carry
+        # Enterprise and ICS techniques side by side. Any ICS technique needs attack.ics.
+        current, domains = [], set()
+        marked = "attack.ics" in [t.lower() for t in rule["tags"]]
         for technique in rule["techniques"]:
-            found = _technique(technique, rule["domain"], where, problems)
+            domain = attack_layers.domain_of(technique, REFERENCE) or rule["domain"]
+            if domain == "ics" and not marked:
+                problems.append(f"{where}: {technique} is an ATT&CK for ICS technique; add attack.ics")
+                continue
+            found = _technique(technique, domain, where, problems)
             if found:
                 current.append(found)
-        tactics = REFERENCE[rule["domain"]]["tactics"]
+                domains.add(domain)
+        if marked and rule["techniques"] and "ics" not in domains and not problems:
+            problems.append(f"{where}: attack.ics but no ATT&CK for ICS technique")
+        known = {tactic for domain in (domains or {rule["domain"]}) for tactic in REFERENCE[domain]["tactics"]}
         for tactic in rule["tactics"]:
-            if tactic not in tactics:
-                problems.append(f"{where}: attack.{tactic} is not an ATT&CK {rule['domain']} tactic")
+            if tactic not in known:
+                problems.append(f"{where}: attack.{tactic} is not an ATT&CK tactic of the rule's techniques")
             elif current and not any(tactic in t["tactics"] for t in current):
                 problems.append(f"{where}: attack.{tactic} belongs to none of the rule's techniques")
         return problems
@@ -141,6 +151,11 @@ class AttackTags(unittest.TestCase):
         self.assertTrue(check(attack_layers.sigma_rule(sigma.format(tactic="defense-evasion", technique="t1490"))))
         self.assertTrue(check(attack_layers.sigma_rule(sigma.format(tactic="impact", technique="t1562.001"))))
         self.assertTrue(check(attack_layers.sigma_rule(sigma.format(tactic="impact", technique="t0816"))))  # ICS without attack.ics
+        mixed = "title: x\ntags:\n  - attack.execution\n  - attack.t1059.001\n  - attack.ics\n  - attack.t1701.001\n"
+        self.assertEqual(check(attack_layers.sigma_rule(mixed)), [])
+        self.assertTrue(check(attack_layers.sigma_rule(mixed.replace("  - attack.ics\n", ""))))  # ICS ID, no attack.ics
+        self.assertTrue(check(attack_layers.sigma_rule(sigma.format(tactic="execution", technique="t1059.001") + "  - attack.ics\n")))
+        self.assertTrue(check(attack_layers.sigma_rule(mixed + "  - attack.evasion\n")))  # tactic of neither technique
         yara = 'rule x\n{{\n    meta:\n        mitre_attack = "{ids}"\n        mitre_domain = "{domain}"\n    condition:\n        true\n}}\n'
         self.assertEqual(check(attack_layers.yara_rules_in(yara.format(ids="T1505.003", domain="enterprise"))[0]), [])
         self.assertTrue(check(attack_layers.yara_rules_in(yara.format(ids="T1505.003", domain="ics"))[0]))
