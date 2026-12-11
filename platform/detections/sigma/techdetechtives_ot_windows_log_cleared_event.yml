@@ -1,0 +1,31 @@
+title: TechDetechtives - Windows Security or System Log Cleared (Event)
+id: 58da0294-03ed-587a-a37c-93fa51e0408a
+status: experimental
+description: >
+  Detects the event Windows itself writes when the Security log (1102)
+  or any log (104, in the System log) is cleared, whatever was used to clear
+  it. Complements the command line rule, which misses clearing through the
+  Event Viewer or the API (ATT&CK for ICS Indicator Removal on Host;
+  mitigation M0947, Audit, and M0922).
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+  - attack.ics
+  - attack.evasion
+  - attack.t0872
+logsource:
+  product: windows
+  definition: 'Requirements: the Security and System channels collected from the endpoint'
+detection:
+  selection_security:
+    Channel: 'Security'
+    EventID: 1102
+  selection_system:
+    Channel: 'System'
+    EventID: 104
+  condition: selection_security or selection_system
+falsepositives:
+  - Image preparation and lab reset scripts
+level: high

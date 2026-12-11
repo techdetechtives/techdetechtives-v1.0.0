@@ -1,0 +1,55 @@
+title: TechDetechtives - Engineering Project File Written by an Unexpected Program
+id: 9c29f5de-4323-5316-948f-bce34585b1e9
+status: experimental
+description: >
+  Detects a controller project file (Siemens STEP 7 and TIA Portal,
+  Rockwell Studio 5000 and RSLogix, Schneider Control Expert, CODESYS) being
+  written by a program other than the engineering software or Explorer. An
+  attacker who changes the project changes what is downloaded to the
+  controller next (ATT&CK for ICS Project File Infection; mitigations M0945
+  and M0947).
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.persistence
+  - attack.t0873
+  - attack.t0873.001
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith:
+      - '.s7p'
+      - '.ap13'
+      - '.ap14'
+      - '.ap15'
+      - '.ap16'
+      - '.ap17'
+      - '.ap18'
+      - '.ap19'
+      - '.ap20'
+      - '.ap21'
+      - '.acd'
+      - '.rss'
+      - '.l5x'
+      - '.stu'
+      - '.sta'
+      - '.project'
+  filter_vendor:
+    Image|contains:
+      - '\Siemens\'
+      - '\Rockwell Software\'
+      - '\Rockwell Automation\'
+      - '\Schneider Electric\'
+      - '\CODESYS'
+  filter_shell:
+    Image|endswith:
+      - '\explorer.exe'
+      - '\msiexec.exe'
+  condition: selection and not filter_vendor and not filter_shell
+falsepositives:
+  - Backup, version control and file synchronisation programs; list them in a filter
+  - Other software that uses the .project extension
+level: medium

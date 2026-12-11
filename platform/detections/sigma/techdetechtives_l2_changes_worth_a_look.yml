@@ -12,6 +12,8 @@ date: 2026-10-05
 tags:
   - attack.discovery
   - attack.t1018
+  - attack.ics
+  - attack.t0846.002
 logsource:
   product: zeek
   service: notice

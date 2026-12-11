@@ -9,6 +9,9 @@ date: 2026-10-05
 tags:
   - attack.defense-impairment
   - attack.t1685.005
+  - attack.ics
+  - attack.evasion
+  - attack.t0872
 logsource:
   category: process_creation
   product: windows

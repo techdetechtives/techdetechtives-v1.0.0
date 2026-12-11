@@ -11,6 +11,9 @@ tags:
   - attack.stealth
   - attack.t1218.005
   - attack.t1218.010
+  - attack.ics
+  - attack.evasion
+  - attack.t0894
 logsource:
   category: process_creation
   product: windows
