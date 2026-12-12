@@ -34,7 +34,7 @@ A technique counted here means at least one rule looks for it, not that every wa
 
 | Technique | Name | Rules |
 | --- | --- | --- |
-| T1190 | Exploit Public-Facing Application | Suricata 1900401: Exploit - PHP-CGI argument injection with a soft hyphen (CVE-2024-4577); Suricata 1900402: Exploit - PHP-CGI option injection turns on remote code (CVE-2012-1823 family); Sigma: Web Server or PHP Starts a Shell on Linux; Sigma: Web Server or PHP Starts a Shell on Windows |
+| T1190 | Exploit Public-Facing Application | Suricata 1900508: Exploit - Microsoft .NET Framework Code Injection Vulnerability (CVE-2026-142748); Suricata 1900401: Exploit - PHP-CGI argument injection with a soft hyphen (CVE-2024-4577); Suricata 1900402: Exploit - PHP-CGI option injection turns on remote code (CVE-2012-1823 family); Sigma: Web Server or PHP Starts a Shell on Linux; Sigma: Web Server or PHP Starts a Shell on Windows |
 | T1566.001 | Phishing: Spearphishing Attachment | Sigma: Office Application Starting a Script Interpreter |
 
 ### Execution (TA0002)
