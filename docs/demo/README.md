@@ -29,6 +29,7 @@ One monitoring stack for IT and OT networks: network IDS, endpoint detection, OT
 | Flood and DoS detection | 17 rate rules: ICMP, SYN, UDP floods, amplification, fragment floods, IPv6 RA floods, floods at controller ports | ATT&CK T1498.001, T1498.002, T1499.001, T1499.004, T1046; ICS T0814 |
 | Layer 2 attack detection | Zeek script + 5 Sigma rules: ARP poisoning, address takeover, MAC flooding, software-set MACs, ARP sweeps | ATT&CK T1557.002, T1040, T1498, T1018; ICS T0830 |
 | Endpoint detection | 18 Sigma rules on Elastic Agent logs: credential theft, web shells, encoded PowerShell, LOLBins, persistence, defence evasion, ransomware precursors | MITRE ATT&CK Enterprise (below) |
+| Threat intelligence | `intel/`: block lists, threat feeds and rule sets mirrored for isolated networks; Zeek intel matches become alerts (1 Sigma rule); firewall and DNS block lists; offline lookup with optional AbuseIPDB, GreyNoise, VirusTotal, OTX, MISP checks | MITRE ATT&CK T1071 |
 | File scanning | 13 YARA rules in Strelka: web shells, Mimikatz, loaders, PowerShell cradles; TRITON and SCADA attack modules | ATT&CK T1505.003, T1003, T1059, T1620, T1685 and more; ICS T0821, T0880, T0858, T0843, T0846 |
 | Asset inventory | Devices, roles, vendor/model/firmware from EtherNet/IP and BACnet, card maker, names from DHCP and NTLM; passive only | NIST CSF ID.AM; IEC 62443 SR 7.8; NIST SP 800-82 |
 | Traffic map and baseline | Who talks to whom per protocol and zone; after learning, new devices, control commands and conversations become alerts | ATT&CK for ICS T0886, T1692.001, T0846; NIST CSF DE.AE; IEC 62443 zones and conduits |
@@ -38,7 +39,7 @@ One monitoring stack for IT and OT networks: network IDS, endpoint detection, OT
 | Deception | OpenCanary honeypot; each contact becomes an alert and a ticket | MITRE Engage; ATT&CK discovery and lateral movement |
 | Case management | DFIR-IRIS: one ticket per medium or higher alert | NIST CSF RS.MA, RS.AN; NIST SP 800-61 |
 | Threat hunting | Jupyter + Spark notebooks, td_hunt library | NIST CSF DE.AE |
-| Detection validation | 19 rules (17 of 26 Sigma, 2 Suricata) paired with Atomic Red Team tests in `platform/detections/validation.yml`, the rest with manual tests; lab runner and alert checker; validation layer: 22 techniques green (rule and paired test), 7 yellow, 7 blue (no test exists, validated manually), 280 red (tests exist, no rule) ([docs/attack/](../attack/README.md#validation-with-atomic-red-team)) | MITRE ATT&CK via Atomic Red Team |
+| Detection validation | 19 rules (17 of 27 Sigma, 2 Suricata) paired with Atomic Red Team tests in `platform/detections/validation.yml`, the rest with manual tests; lab runner and alert checker; validation layer: 22 techniques green (rule and paired test), 8 yellow, 7 blue (no test exists, validated manually), 279 red (tests exist, no rule) ([docs/attack/](../attack/README.md#validation-with-atomic-red-team)) | MITRE ATT&CK via Atomic Red Team |
 | ATT&CK coverage | Every Suricata, Sigma and YARA rule tagged with ATT&CK techniques, checked against MITRE's data; ATT&CK Navigator layers generated from the tags ([docs/attack/](../attack/README.md)) | MITRE ATT&CK Enterprise and ICS |
 | AI analyst assistance | 4 platform skills + 26 community skills | Analyst workflow |
 

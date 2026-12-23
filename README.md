@@ -19,6 +19,7 @@ Version 1.1.0.
 | Network inventory | `network/` | Devices, traffic map, industrial operations and changes since a learned baseline, built from the platform's sensor records; published advisories (JPCERT/CC, JVN, CISA) matched against devices and scan findings; sends nothing to the monitored network | Original | MIT |
 | Honeypot | `honeypot/` | A decoy machine: every contact with its fake services becomes a platform alert and a ticket | OpenCanary (installed into a container at install, not copied here) | Shipper: MIT. OpenCanary itself: BSD 3-Clause |
 | Rule factory | `rulefactory/` | Turns newly exploited remote-code-execution flaws (CISA KEV) into tested Suricata, Sigma and YARA rules proposed as pull requests; raises a DFIR-IRIS alert when the scanner finds one on your hosts | Original; drafts from public exploit templates (Nuclei, MIT) | MIT |
+| Threat intelligence | `intel/` | Block lists, threat feeds and community rule sets mirrored for use without internet access (bundle and import for isolated networks); turns them into the platform's Zeek intel file (alerts on a match), firewall and DNS block lists, and a lookup database with optional online checks (AbuseIPDB, GreyNoise, VirusTotal, OTX, MISP) | Original; feeds and rule sets fetched at run time, each under its own terms (see `intel/sources.yml`) | MIT |
 | Analyst skills | `skills/` | Guidance files for an AI assistant: 4 written for this platform, 26 selected from a community library | Community cybersecurity skills library (selected documents copied, unchanged) | TechDetechtives skills: MIT. Community skills: Apache-2.0 |
 | Scripts and docs | `scripts/`, `docs/` | Install, verify, fetch upstream | Original | MIT |
 
@@ -61,11 +62,12 @@ To try the notebooks without a platform, leave `TD_ES_HOST` empty and run `scrip
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design, data flows, security posture |
 | [docs/DETECTION-COVERAGE.md](docs/DETECTION-COVERAGE.md) | Rule sets, OT protocols decoded and not decoded, floods, layer 2 watch, what the sensor cannot see, turning on more community rules |
 | [docs/attack/README.md](docs/attack/README.md) | MITRE ATT&CK coverage per tactic and ATT&CK Navigator layers, generated from the rule tags |
+| [docs/THREAT-INTEL.md](docs/THREAT-INTEL.md) | Open-source rule sets, threat feeds and reputation services: licences, what runs offline, exploit prevention layers |
 | [docs/DETECTION-VALIDATION.md](docs/DETECTION-VALIDATION.md) | Validating rules in a lab with Atomic Red Team and single commands |
 | [docs/FIELD-MAPPING.md](docs/FIELD-MAPPING.md) | HELK field names mapped to the platform's ECS names |
 | [docs/demo/README.md](docs/demo/README.md) | Feature map, ATT&CK and framework alignment, demo flow, known limitations |
 | [MODIFICATIONS.md](MODIFICATIONS.md) | What TechDetechtives changes in and adds to an installed Security Onion, and how to revert it |
-| Component guides | [ticketing](ticketing/README.md), [vulnerability](vulnerability/README.md), [network](network/README.md), [honeypot](honeypot/README.md), [rule factory](rulefactory/README.md), [skills](skills/README.md), [branding](branding/README.md), [lab](lab/README.md) |
+| Component guides | [ticketing](ticketing/README.md), [vulnerability](vulnerability/README.md), [network](network/README.md), [honeypot](honeypot/README.md), [rule factory](rulefactory/README.md), [threat intelligence](intel/README.md), [skills](skills/README.md), [branding](branding/README.md), [lab](lab/README.md) |
 
 ## Container images
 

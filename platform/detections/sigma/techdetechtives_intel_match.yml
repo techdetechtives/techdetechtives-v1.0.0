@@ -1,0 +1,32 @@
+title: TechDetechtives - Threat Intelligence Match
+id: 16f800b7-d322-4a4c-9e24-34c2d7c2dcea
+status: experimental
+description: >
+  Zeek saw an address, network, domain, URL or file hash that is on a threat
+  intelligence list marked for alerting: botnet command servers (Feodo Tracker,
+  ThreatFox), malware download addresses (URLhaus), Spamhaus DROP networks,
+  known-bad drivers (LOLDrivers), your MISP or OpenCTI indicators, or your own
+  list. The notice says which indicator matched, where it was seen (connection,
+  DNS query, HTTP host, TLS certificate, file hash) and which list it came from.
+  Lists marked for hunting only are recorded in the intel log without an alert.
+author: TechDetechtives
+date: 2026-12-10
+references:
+  - https://docs.zeek.org/en/current/frameworks/intel.html
+tags:
+  - attack.command-and-control
+  - attack.t1071
+logsource:
+  product: zeek
+  service: notice
+  definition: 'Requirements: indicators installed with td-intel install (intel/README.md). The platform loads Zeek''s intel do_notice policy, which raises Intel::Notice for indicators marked meta.do_notice T.'
+detection:
+  selection:
+    event.dataset: 'zeek.notice'
+    notice.note: 'Intel::Notice'
+  condition: selection
+falsepositives:
+  - Shared hosting and content delivery addresses that once served malware (add them to intel/allowlist.txt)
+  - A security tool or analyst looking up a listed domain on purpose
+  - Stale indicators; td-intel refuses mirrored lists older than each source's max_age_days
+level: high

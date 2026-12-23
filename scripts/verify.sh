@@ -191,6 +191,11 @@ PY
     else
       fail "rule factory tests (run: python3 -m unittest discover -s rulefactory/tests -v)"
     fi
+    if python3 -m unittest discover -s "$ROOT/intel/tests" >/dev/null 2>&1; then
+      pass "threat intelligence tests"
+    else
+      fail "threat intelligence tests (run: python3 -m unittest discover -s intel/tests -v)"
+    fi
     if python3 -m unittest discover -s "$ROOT/ticketing/tests" >/dev/null 2>&1; then
       pass "forwarder tests"
     else
