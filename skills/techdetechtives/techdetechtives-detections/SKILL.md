@@ -33,6 +33,9 @@ with the community rule sets.
   `TechDetechtives - `; a fresh UUID in `id` (`python3 -c "import uuid; print(uuid.uuid4())"`);
   `status`, `description`, `author: TechDetechtives`, `date`, ATT&CK `tags`
   (`attack.t1059.001`), `logsource`, `detection`, `falsepositives`, `level`.
+  A rule with an ATT&CK for ICS technique also carries `attack.ics`; it may
+  carry Enterprise techniques beside it when the behaviour is the same on an
+  engineering workstation (`attack.t1059.001` and `attack.t1701.001`).
   The level becomes the alert severity: `medium` and above opens a ticket.
 - **Suricata:** `msg` starts with `TECHDETECHTIVES`; SIDs 1900001 to 1900999
   are reserved for this rule set (general rules from 1900001, industrial from
@@ -42,6 +45,9 @@ with the community rule sets.
   network" as `!$HOME_NET`: the platform sets `$EXTERNAL_NET` to `any`. A rule
   that counts packets with `threshold` needs one per-packet option (`itype`,
   `flags`, `dsize`, `ttl`), or the engine checks it once per conversation.
+  `cip_service` compares the class only for Get and Set Attribute and reads at
+  most two digits of each number; match the CIP path bytes with `content` for
+  anything else.
 - **Zeek:** the layer 2 watch is the only custom Zeek script. It is loaded
   only after `sudo platform/apply-overlay.sh layer2 on`, which first has the
   platform's Zeek read it. A Zeek script that does not parse stops Zeek from

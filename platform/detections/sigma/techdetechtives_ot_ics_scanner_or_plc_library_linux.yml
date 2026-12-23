@@ -1,0 +1,47 @@
+title: TechDetechtives - Industrial Protocol Scanner or PLC Library Run on Linux
+id: 50f9b69a-7582-533a-8387-a26bcfcd0e54
+status: experimental
+description: >
+  Detects nmap's industrial discovery scripts, PLC scanners (plcscan,
+  s7scan, mbtget, modbus-cli) and Python PLC libraries (snap7, pymodbus,
+  pycomm3, cpppo) named on a command line. Run from a machine that is not an
+  engineering station, they are someone finding or talking to controllers.
+  Seen only when the program or the code is on the command line, as in
+  python3 -c or nmap --script; a saved script run by name is not.
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.discovery
+  - attack.t0846
+  - attack.t0888
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - 'modbus-discover'
+      - 's7-info'
+      - 'enip-info'
+      - 'bacnet-info'
+      - 'dnp3-info'
+      - 'codesys-v2-discover'
+      - 'omron-info'
+      - 'pcworx-info'
+      - 'fox-info'
+      - 'plcscan'
+      - 's7scan'
+      - 'mbtget'
+      - 'modbus-cli'
+      - 'import snap7'
+      - 'from snap7'
+      - 'import pymodbus'
+      - 'from pymodbus'
+      - 'import pycomm3'
+      - 'from pycomm3'
+      - 'cpppo.server'
+  condition: selection
+falsepositives:
+  - Engineers and integrators testing controllers; their machines are worth listing once
+level: medium

@@ -1,0 +1,59 @@
+title: TechDetechtives - Industrial Software Service or Process Stopped From the Command Line
+id: c344533e-b934-5188-808a-6a3aedd03ec2
+status: experimental
+description: >
+  Detects sc, net, taskkill or PowerShell stopping or disabling services
+  and processes of industrial software: OPC servers (Kepware, Matrikon),
+  historians (PI, Proficy, Wonderware), SCADA and HMI software (WinCC, iFIX,
+  Citect, Ignition, FactoryTalk, RSLinx) and engineering runtimes (CODESYS).
+  EKANS (Snake) ransomware stopped such a list before encrypting; an
+  operator who loses them loses view or control (ATT&CK for ICS Service
+  Stop; mitigations M0922, M0926 and M0947).
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.impact
+  - attack.t1489
+  - attack.ics
+  - attack.inhibit-response-function
+  - attack.t0881
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_action:
+    CommandLine|contains:
+      - ' stop '
+      - 'taskkill'
+      - 'Stop-Service'
+      - 'Stop-Process'
+      - 'start= disabled'
+      - 'start=disabled'
+  selection_target:
+    CommandLine|contains:
+      - 'kepserver'
+      - 'matrikon'
+      - 'opcenum'
+      - 'rslinx'
+      - 'factorytalk'
+      - 'wincc'
+      - 'simatic'
+      - 'proficy'
+      - 'ifix'
+      - 'citect'
+      - 'wonderware'
+      - 'intouch'
+      - 'aaengine'
+      - 'ignition'
+      - 'piarchss'
+      - 'pinetmgr'
+      - 'pisnapss'
+      - 'historian'
+      - 'codesys'
+      - 'cimplicity'
+      - 'experion'
+      - 'deltav'
+  condition: selection_action and selection_target
+falsepositives:
+  - Planned maintenance and upgrades of the industrial software
+level: high

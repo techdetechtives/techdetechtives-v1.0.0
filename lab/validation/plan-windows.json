@@ -370,6 +370,115 @@
    ]
   },
   {
+   "guid": "6b8b7391-5c0a-4f8c-baee-78d8ce0ce330",
+   "technique": "T1219",
+   "name": "AnyDesk Files Detected Test on Windows",
+   "executor": "powershell",
+   "input_args": {},
+   "placeholders": [],
+   "destructive": false,
+   "needs_domain_controller": false,
+   "rules": [
+    {
+     "ref": "sigma/techdetechtives_ot_remote_access_tool_started.yml#6b8b7391-5c0a-4f8c-baee-78d8ce0ce330",
+     "rule": "sigma/techdetechtives_ot_remote_access_tool_started.yml",
+     "titles": [
+      "TechDetechtives - Remote Access Tool Started (Plant Network Access From Outside)"
+     ],
+     "expect": "alert",
+     "seen_by": "endpoint"
+    }
+   ]
+  },
+  {
+   "guid": "8ca3b96d-8983-4a7f-b125-fc98cc0a2aa0",
+   "technique": "T1219",
+   "name": "TeamViewer Files Detected Test on Windows",
+   "executor": "powershell",
+   "input_args": {},
+   "placeholders": [],
+   "destructive": false,
+   "needs_domain_controller": false,
+   "rules": [
+    {
+     "ref": "sigma/techdetechtives_ot_remote_access_tool_started.yml#8ca3b96d-8983-4a7f-b125-fc98cc0a2aa0",
+     "rule": "sigma/techdetechtives_ot_remote_access_tool_started.yml",
+     "titles": [
+      "TechDetechtives - Remote Access Tool Started (Plant Network Access From Outside)"
+     ],
+     "expect": "alert",
+     "seen_by": "endpoint"
+    }
+   ]
+  },
+  {
+   "guid": "21dfb440-830d-4c86-a3e5-2a491d5a8d04",
+   "technique": "T1489",
+   "name": "Windows - Stop service using Service Controller",
+   "executor": "command_prompt",
+   "input_args": {
+    "service_name": "KEPServerEXV6"
+   },
+   "placeholders": [],
+   "destructive": false,
+   "needs_domain_controller": false,
+   "rules": [
+    {
+     "ref": "sigma/techdetechtives_ot_ics_service_stopped.yml#21dfb440-830d-4c86-a3e5-2a491d5a8d04",
+     "rule": "sigma/techdetechtives_ot_ics_service_stopped.yml",
+     "titles": [
+      "TechDetechtives - Industrial Software Service or Process Stopped From the Command Line"
+     ],
+     "expect": "alert",
+     "seen_by": "endpoint"
+    }
+   ]
+  },
+  {
+   "guid": "41274289-ec9c-4213-bea4-e43c4aa57954",
+   "technique": "T1489",
+   "name": "Windows - Stop service using net.exe",
+   "executor": "command_prompt",
+   "input_args": {},
+   "placeholders": [],
+   "destructive": false,
+   "needs_domain_controller": false,
+   "rules": [
+    {
+     "ref": "sigma/techdetechtives_ot_ics_service_stopped.yml#41274289-ec9c-4213-bea4-e43c4aa57954",
+     "rule": "sigma/techdetechtives_ot_ics_service_stopped.yml",
+     "titles": [
+      "TechDetechtives - Industrial Software Service or Process Stopped From the Command Line"
+     ],
+     "expect": "none",
+     "seen_by": "endpoint"
+    }
+   ]
+  },
+  {
+   "guid": "f3191b84-c38b-400b-867e-3a217a27795f",
+   "technique": "T1489",
+   "name": "Windows - Stop service by killing process",
+   "executor": "command_prompt",
+   "input_args": {
+    "process_name": "RSLinx.exe"
+   },
+   "placeholders": [],
+   "destructive": false,
+   "needs_domain_controller": false,
+   "rules": [
+    {
+     "ref": "sigma/techdetechtives_ot_ics_service_stopped.yml#f3191b84-c38b-400b-867e-3a217a27795f",
+     "rule": "sigma/techdetechtives_ot_ics_service_stopped.yml",
+     "titles": [
+      "TechDetechtives - Industrial Software Service or Process Stopped From the Command Line"
+     ],
+     "expect": "alert",
+     "seen_by": "endpoint"
+    }
+   ]
+  },
+  {
    "guid": "43819286-91a9-4369-90ed-d31fb4da2c01",
    "technique": "T1490",
    "name": "Windows - Delete Volume Shadow Copies",
@@ -491,6 +600,15 @@
      "rule": "sigma/techdetechtives_event_logs_cleared.yml",
      "titles": [
       "TechDetechtives - Windows Event Logs Cleared From the Command Line"
+     ],
+     "expect": "alert",
+     "seen_by": "endpoint"
+    },
+    {
+     "ref": "sigma/techdetechtives_ot_windows_log_cleared_event.yml#e6abb60e-26b8-41da-8aae-0c35174b0967",
+     "rule": "sigma/techdetechtives_ot_windows_log_cleared_event.yml",
+     "titles": [
+      "TechDetechtives - Windows Security or System Log Cleared (Event)"
      ],
      "expect": "alert",
      "seen_by": "endpoint"

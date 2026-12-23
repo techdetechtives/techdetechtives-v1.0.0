@@ -1,0 +1,25 @@
+title: TechDetechtives - Unsigned Driver Loaded
+id: 0b535f6e-20b2-57b5-8023-ee3fcb169281
+status: experimental
+description: >
+  Detects Windows loading a driver that carries no valid signature
+  (Sysmon event 6). A kernel driver sees and can change everything on the
+  host, including the traffic to the controllers; current Windows refuses
+  unsigned drivers unless signing checks have been switched off (ATT&CK for
+  ICS Rootkit; mitigations M0945 and M0946).
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.evasion
+  - attack.t0851
+logsource:
+  category: driver_load
+  product: windows
+detection:
+  selection:
+    Signed: 'false'
+  condition: selection
+falsepositives:
+  - Old vendor drivers for fieldbus cards or dongles on hosts in test-signing mode
+level: medium

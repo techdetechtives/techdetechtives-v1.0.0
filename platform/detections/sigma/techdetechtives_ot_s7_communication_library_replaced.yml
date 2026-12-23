@@ -1,0 +1,34 @@
+title: TechDetechtives - Siemens S7 Communication Library Replaced or Renamed
+id: dee3961b-4caf-53ed-9c89-9bdc0bc64a6b
+status: experimental
+description: >
+  Detects the STEP 7 communication library s7otbxdx.dll being written by a
+  program other than a Siemens installer, or a file named s7otbxsx.dll being
+  created. Stuxnet renamed the real library to s7otbxsx.dll and put its own in
+  its place, so that it could rewrite blocks on their way to the PLC and hide
+  them on their way back (ATT&CK for ICS Hooking; mitigations M0944 and
+  M0945).
+author: TechDetechtives
+date: 2026-12-11
+tags:
+  - attack.ics
+  - attack.execution
+  - attack.t0874
+  - attack.persistence
+  - attack.t0873
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_renamed:
+    TargetFilename|endswith: '\s7otbxsx.dll'
+  selection_library:
+    TargetFilename|endswith: '\s7otbxdx.dll'
+  filter_installer:
+    Image|contains: '\Siemens\'
+  filter_msiexec:
+    Image|endswith: '\msiexec.exe'
+  condition: selection_renamed or (selection_library and not filter_installer and not filter_msiexec)
+falsepositives:
+  - A STEP 7 installation or update run by a setup program outside the Siemens folders
+level: high

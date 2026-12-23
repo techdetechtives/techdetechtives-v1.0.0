@@ -13,6 +13,8 @@ tags:
   - attack.t1040
   - attack.impact
   - attack.t1498
+  - attack.ics
+  - attack.t0842
 logsource:
   product: zeek
   service: notice

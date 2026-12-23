@@ -23,9 +23,10 @@ Logs from endpoints (Elastic Agent) are checked by Sigma rules. All alerts land 
 | Set | Engine | Rules | Looks for |
 | --- | --- | --- | --- |
 | Endpoint threats | Sigma | 18 | Web servers and PHP starting a shell (web shells, PHP code execution such as CVE-2024-4577), credential theft (LSASS dump, registry hives, Active Directory database), destroying backups, clearing logs, switching off Defender, Office starting a script, signed-binary abuse (mshta, regsvr32, certutil), suspicious scheduled tasks and services, WMI execution, encoded PowerShell, Linux reverse shells and piped downloads (seen only when the command is passed to a new shell, as in `sh -c "..."`, the usual exploit and web shell form; typed at an interactive prompt they are not) |
-| OT, decoded protocols | Sigma | 3 | BACnet devices restarted or silenced, BACnet objects and files changed, Siemens S7 programs downloaded or uploaded |
+| OT, decoded protocols | Sigma | 6 | BACnet devices restarted or silenced, BACnet objects and files changed, BACnet alarm settings changed, BACnet points taken out of service, Siemens S7 programs downloaded or uploaded, S7 CPU identity or operating mode read |
+| OT hosts | Sigma | 14 | On operator stations, engineering workstations and historians: remote access tools, industrial scanners and PLC libraries, PowerShell reaching controller ports, AppLocker, WDAC and Defender blocks, USB storage, engineering project files and the S7 library changed, unsigned drivers, logs cleared, industrial services stopped, passwords reset ([ICS-COVERAGE.md](ICS-COVERAGE.md)) |
 | Layer 2 | Sigma, on notices from a Zeek script | 5 | ARP poisoning, an address taken over by another network card, unasked ARP answers, MAC flooding, software-set card addresses, ARP sweeps |
-| OT, network | Suricata | 40 | Modbus, DNP3, EtherNet/IP-CIP, Siemens S7 and IEC 104 operations that stop, restart or reprogram a device; Honeywell Experion controller engineering ports; industrial protocols crossing the edge of the monitored network |
+| OT, network | Suricata | 60 | Modbus, DNP3, EtherNet/IP-CIP, Siemens S7 and IEC 104 operations that stop, restart or reprogram a device; control commands and reads from outside the monitored network (rogue master, process values collected); remote access ports and VNC screens crossing the edge; default passwords on device web pages; TFTP writes to devices; very long DNS names; Modbus write bursts; controller tag list reads; device discovery and industrial port sweeps; Honeywell Experion controller engineering ports; industrial protocols and MQTT crossing the edge of the monitored network |
 | Floods | Suricata | 17 | ICMP, TCP SYN and UDP floods from one address or at one host, oversized pings, reflection and amplification, connection floods at controller ports, fragment floods, IPv6 router advertisement floods |
 | Web attacks | Suricata | 4 | PHP-CGI argument and option injection (CVE-2024-4577, CVE-2012-1823 family), web shell commands in request parameters, PHP code that runs commands sent in a request body |
 | General network | Suricata | 2 | Dynamic DNS lookups, PowerShell fetching over plain HTTP |
@@ -34,7 +35,7 @@ Logs from endpoints (Elastic Agent) are checked by Sigma rules. All alerts land 
 
 The files are in `platform/detections/`. Every Sigma rule is paired with a test in `validation.yml` ([DETECTION-VALIDATION.md](DETECTION-VALIDATION.md)).
 
-**MITRE ATT&CK.** Every rule carries the ATT&CK techniques it looks for (Enterprise or ICS), checked against MITRE's data. The coverage per tactic and the ATT&CK Navigator layers made from those tags are in [attack/README.md](attack/README.md).
+**MITRE ATT&CK.** Every rule carries the ATT&CK techniques it looks for (Enterprise, ICS, or both when the behaviour is the same on an engineering workstation), checked against MITRE's data. The coverage per tactic and the ATT&CK Navigator layers made from those tags are in [attack/README.md](attack/README.md); what the rules cover of ATT&CK for ICS and its mitigations, and why the rest is open, is in [ICS-COVERAGE.md](ICS-COVERAGE.md).
 
 **These sets are a tested core, not the whole of the detection.** Most of the coverage comes from the community rule sets the platform already carries: thousands of Suricata and Sigma rules. See "Turning on more" below.
 
@@ -46,13 +47,13 @@ The files are in `platform/detections/`. Every Sigma rule is paired with a test 
 
 | Protocol | Typical vendors | Suricata | Zeek | TechDetechtives rules |
 | --- | --- | --- | --- | --- |
-| Modbus/TCP, including UMAS (function 90) | Schneider Electric, and almost everyone | Decoded | Decoded | Force listen-only, restart communications, firmware and programming functions, broadcast writes, writes from outside, inventory queries |
-| DNP3 | Utilities; GE, ABB, SEL, Schneider | Decoded | Decoded | Cold and warm restart, stop/start application, disable unsolicited, file and configuration operations |
-| EtherNet/IP and CIP | Rockwell Automation / Allen-Bradley, Omron, Schneider | Decoded | Decoded | Identity reset, stop, network settings changed, List Identity from outside |
-| S7comm, S7comm-plus | Siemens | Bytes at fixed positions | Decoded | PLC stop, start, block delete (Suricata); program download and upload (Sigma) |
+| Modbus/TCP, including UMAS (function 90) | Schneider Electric, and almost everyone | Decoded | Decoded | Force listen-only, restart communications, firmware and programming functions, broadcast writes, writes from outside, write bursts, inventory queries |
+| DNP3 | Utilities; GE, ABB, SEL, Schneider | Decoded | Decoded | Cold and warm restart, stop/start application, disable unsolicited, file and configuration operations, controls (select, direct operate) from outside |
+| EtherNet/IP and CIP | Rockwell Automation / Allen-Bradley, Omron, Schneider | Decoded | Decoded | Reset, stop, network settings changed, tag writes and attribute sets from outside, tag list reads, List Identity (from outside, and over UDP) |
+| S7comm, S7comm-plus | Siemens | Bytes at fixed positions | Decoded | PLC stop, start, block delete, write from outside (Suricata); program download and upload, CPU identity and operating mode read (Sigma) |
 | PROFINET | Siemens and others | No | Decoded | None yet |
-| IEC 60870-5-104 | Utilities; ABB, Siemens, Schneider | Bytes at fixed positions | No | Reset process command |
-| BACnet/IP | Honeywell, Johnson Controls, Siemens, Schneider (building systems) | No | Decoded | Device restarted or silenced, objects and files changed |
+| IEC 60870-5-104 | Utilities; ABB, Siemens, Schneider | Bytes at fixed positions | No | Reset process command, control commands from outside |
+| BACnet/IP | Honeywell, Johnson Controls, Siemens, Schneider (building systems) | No | Decoded | Device restarted or silenced, objects and files changed, alarm settings changed, points taken out of service |
 | OPC UA | Cross-vendor | No | Decoded | None yet |
 | EtherCAT | Beckhoff and others | No | Decoded | None yet |
 | BSAP | Emerson (Bristol) | No | Decoded | None yet |

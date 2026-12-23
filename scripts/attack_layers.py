@@ -173,7 +173,10 @@ def coverage(rules: list[dict], reference: dict) -> dict:
     found = {name: {} for name in DOMAINS}
     for rule in rules:
         for technique in dict.fromkeys(rule["techniques"]):
-            domain = rule.get("domain") if rule["engine"] != "Suricata" else domain_of(technique, reference)
+            # Suricata and Sigma rules may carry Enterprise and ICS techniques side by side (a
+            # behaviour that is the same on an office PC and an engineering workstation); the
+            # technique ID says which domain it is in. YARA rules name their domain.
+            domain = rule.get("domain") if rule["engine"] == "YARA" else domain_of(technique, reference)
             if domain in found and technique in reference[domain]["techniques"]:
                 found[domain].setdefault(technique, []).append(rule["name"])
     return {name: dict(sorted(items.items())) for name, items in found.items()}
@@ -408,7 +411,9 @@ def readme(covers: dict, reference: dict, validation_lines: list[str] | None = N
         "| --- | --- | --- |",
         "| Suricata (`platform/detections/suricata/`) | `metadata:` pairs, Emerging Threats style, one tactic and technique pair per technique | "
         "`mitre_tactic_id TA0107, mitre_tactic_name Inhibit_Response_Function, mitre_technique_id T0816, mitre_technique_name Device_Restart/Shutdown` |",
-        "| Sigma (`platform/detections/sigma/`) | `tags:`; rules for ATT&CK for ICS also carry `attack.ics` | `attack.execution`, `attack.t1059.001` |",
+        "| Sigma (`platform/detections/sigma/`) | `tags:`; a rule with any ATT&CK for ICS technique also carries `attack.ics`, "
+        "and may carry Enterprise techniques beside it when the behaviour is the same on an engineering workstation | "
+        "`attack.execution`, `attack.t1059.001`, `attack.ics`, `attack.t1701.001` |",
         "| YARA (`platform/detections/yara/`) | `meta:` | `mitre_attack = \"T1505.003\"`, `mitre_domain = \"enterprise\"` |",
         "",
         "`platform/tests/test_attack_tags.py` checks every tag against MITRE's data in `platform/detections/attack/` "
@@ -435,11 +440,30 @@ def readme(covers: dict, reference: dict, validation_lines: list[str] | None = N
             lines.append("")
         if lines[-1] == "":
             lines.pop()
+        if domain == "ics":
+            lines += ics_gap_lines(covers[domain], data)
     lines += validation_lines or []
     lines += ["", "## ATT&CK data", "",
               "© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation. "
               "See [NOTICE.md](../../NOTICE.md).", ""]
     return "\n".join(lines)
+
+
+def ics_gap_lines(covered: dict, data: dict) -> list[str]:
+    """The ICS techniques no rule carries, by tactic. Why each is open, and what the
+    platform offers instead, is in docs/ICS-COVERAGE.md."""
+    missing = [t for t in data["techniques"] if t not in covered]
+    lines = ["", "## ICS techniques with no TechDetechtives rule", "",
+             f"{len(covered)} of {len(data['techniques'])} ICS techniques and sub-techniques have a rule; these "
+             f"{len(missing)} do not. Why each one is open, and what the platform offers instead, is in "
+             "[ICS-COVERAGE.md](../ICS-COVERAGE.md).", "",
+             "| Tactic | Techniques without a rule |", "| --- | --- |"]
+    for short, tactic in sorted(data["tactics"].items(), key=lambda item: item[1]["order"]):
+        gaps = sorted(t for t in missing if short in data["techniques"][t]["tactics"])
+        total = sum(1 for t in data["techniques"].values() if short in t["tactics"])
+        cell = ", ".join(f"{t} {data['techniques'][t]['name']}" for t in gaps) or "none"
+        lines.append(f"| {tactic['name']} ({total - len(gaps)} of {total} covered) | {_cell(cell)} |")
+    return lines
 
 
 def generate() -> dict[Path, str]:
