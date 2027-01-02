@@ -23,7 +23,7 @@ The analytics parts can be split across machines if needed; each part's guide sa
 | Endpoints | Platform | TCP 443, 5055, 8220 | Elastic Agent enrolment and data |
 | Analysts | Platform | TCP 443 | Console |
 | Analysts | Analytics machine | TCP 8443, 8444, 8445, 9443, 22 | DFIR-IRIS, vulnerability dashboard, network inventory, Greenbone, SSH tunnel to Jupyter |
-| Analytics and honeypot machines | Internet | HTTPS | Once, at install: container images, DFIR-IRIS, Greenbone and OpenCanary sources. Afterwards: Greenbone's feed updates and published advisories (optional) |
+| Analytics and honeypot machines | Internet | HTTPS | Once, at install: container images, DFIR-IRIS, Greenbone and OpenCanary sources. Afterwards: Greenbone's feed updates, published advisories and exploitation data (optional) |
 
 Port 9200 on the platform is opened per machine by the key scripts (`--allow-ip`). Keep everything else on the internal network; nothing in TechDetechtives needs to be reachable from the internet.
 

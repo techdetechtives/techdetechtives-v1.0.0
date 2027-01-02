@@ -33,7 +33,7 @@ One monitoring stack for IT and OT networks: network IDS, endpoint detection, OT
 | Asset inventory | Devices, roles, vendor/model/firmware from EtherNet/IP and BACnet, card maker, names from DHCP and NTLM; passive only | NIST CSF ID.AM; IEC 62443 SR 7.8; NIST SP 800-82 |
 | Traffic map and baseline | Who talks to whom per protocol and zone; after learning, new devices, control commands and conversations become alerts | ATT&CK for ICS T0886, T1692.001, T0846; NIST CSF DE.AE; IEC 62443 zones and conduits |
 | Published advisories | JPCERT/CC, JVN, JVN iPedia, CISA ICS (CSAF), CISA KEV, matched against devices, scan findings and the site's product list | NIST CSF ID.RA; IEC 62443-2-3 patch management |
-| Vulnerability scanning | Greenbone/OpenVAS, findings dashboard, reports, findings into the platform and tickets | NIST CSF ID.RA; IEC 62443 SR 7.6 |
+| Vulnerability scanning | Greenbone/OpenVAS, findings dashboard ranked by real-world exploitation (CISA KEV, EPSS), reports, findings into the platform and tickets | NIST CSF ID.RA; IEC 62443 SR 7.6 |
 | Rule factory | CISA KEV remote-code-execution flaws drafted into Suricata, Sigma and YARA rules with tests, as pull requests | Detection engineering; ATT&CK T1190 |
 | Deception | OpenCanary honeypot; each contact becomes an alert and a ticket | MITRE Engage; ATT&CK discovery and lateral movement |
 | Case management | DFIR-IRIS: one ticket per medium or higher alert | NIST CSF RS.MA, RS.AN; NIST SP 800-61 |

@@ -11,6 +11,8 @@ ticketing/certs/*
 vulnerability/greenbone/
 vulnerability/certs/*
 !vulnerability/certs/.gitkeep
+vulnerability/exploitation/*
+!vulnerability/exploitation/README.md
 honeypot/opencanary.conf
 honeypot/ports.yaml
 network/certs/*

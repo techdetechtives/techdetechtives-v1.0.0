@@ -73,6 +73,7 @@ DFIR-IRIS is installed on the analytics host from its own repository at a pinned
 1. Greenbone scans the targets you define in its interface.
 2. Every five minutes the connector asks Greenbone, over its local management socket, for finished scan reports it has not copied yet, and stores their findings in a small local database.
 3. From that database it serves the dashboard and reports pages, appends each finding to the platform with a key that can do nothing else, and opens a DFIR-IRIS ticket for each new finding at or above the configured score.
+4. Findings are ranked by real-world exploitation, using CISA's KEV catalogue and EPSS scores. Both lists are downloaded whole once a day, or read from files in `vulnerability/exploitation/` on machines without internet access; nothing about the findings leaves the machine.
 
 The connector shares no network port with Greenbone: it mounts Greenbone's socket volume read-write only to speak the management protocol, and runs with all Linux capabilities dropped except the one needed to open that socket. See `vulnerability/README.md`.
 
