@@ -66,7 +66,8 @@ the file, and never paste its contents into a ticket, a notebook or a chat.
 - The vulnerability connector (`td-vuln`) reads finished Greenbone reports,
   serves the dashboard and reports pages, writes findings to the data stream
   `logs-greenbone.results-techdetechtives`, and opens tickets for findings at
-  medium and above.
+  medium and above. It ranks findings by exploitation (CISA KEV, then EPSS);
+  search `greenbone.exploitation.known_exploited:true`.
 - The workbench reads events with the same read-only key. It cannot write to
   the platform.
 - The honeypot shipper (`td-honeypot-shipper`) writes each contact with a
